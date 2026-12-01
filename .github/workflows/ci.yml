@@ -22,7 +22,7 @@ jobs:
           uv pip install --python .venv/bin/python -e '.[dev]'
       - name: Lint
         run: .venv/bin/ruff check .
-      - name: Tests (no GPU, no projectM build: those tests skip)
+      - name: "Tests (no GPU and no projectM build, so those tests skip)"
         run: .venv/bin/python -m pytest -q
 
   android:
