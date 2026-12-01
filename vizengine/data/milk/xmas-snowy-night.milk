@@ -1,0 +1,330 @@
+// original christmas picture: snowy night, a lit evergreen, falling snow
+MILKDROP_PRESET_VERSION=201
+PSVERSION_WARP=2
+PSVERSION_COMP=2
+fRating=3.000000
+fGammaAdj=1.000000
+fDecay=0.000000
+fVideoEchoZoom=1.000000
+fVideoEchoAlpha=0.000000
+nVideoEchoOrientation=0
+nWaveMode=0
+bAdditiveWaves=0
+bWaveDots=0
+bWaveThick=0
+bModWaveAlphaByVolume=0
+bMaximizeWaveColor=0
+bTexWrap=0
+bDarkenCenter=0
+bRedBlueStereo=0
+bBrighten=0
+bDarken=0
+bSolarize=0
+bInvert=0
+fWaveAlpha=0.000000
+fWaveScale=1.000000
+fWaveSmoothing=0.000000
+fWaveParam=0.000000
+fModWaveAlphaStart=0.750000
+fModWaveAlphaEnd=0.950000
+fWarpAnimSpeed=1.000000
+fWarpScale=1.000000
+fZoomExponent=1.000000
+fShader=1.000000
+zoom=1.000000
+rot=0.000000
+cx=0.500000
+cy=0.500000
+dx=0.000000
+dy=0.000000
+warp=0.000000
+sx=1.000000
+sy=1.000000
+wave_r=0.600000
+wave_g=0.630000
+wave_b=0.680000
+wave_x=0.500000
+wave_y=0.500000
+ob_size=0.000000
+ob_r=0.000000
+ob_g=0.000000
+ob_b=0.000000
+ob_a=0.000000
+ib_size=0.000000
+ib_r=0.000000
+ib_g=0.000000
+ib_b=0.000000
+ib_a=0.000000
+nMotionVectorsX=0.000000
+nMotionVectorsY=0.000000
+mv_dx=0.000000
+mv_dy=0.000000
+mv_l=0.000000
+mv_r=1.000000
+mv_g=1.000000
+mv_b=1.000000
+mv_a=0.000000
+per_frame_init_1=vb = 1; vt = 1; havg = 1; vbeat = 0; ven = 1; fp = 0; wp = 0; dp = 0;
+per_frame_1=vb = if(above(bass_att, vb), vb*0.45 + bass_att*0.55, vb*0.92 + bass_att*0.08);
+per_frame_2=vt = vt*0.90 + treb_att*0.10;
+per_frame_3=hit = (bass + treb)*0.5; hx = max(0, hit - havg - 0.10); havg = havg*0.90 + hit*0.10;
+per_frame_4=vbeat = max(vbeat*0.82, min(1, hx*0.9));
+per_frame_5=ven = ven*0.975 + (bass_att + mid_att + treb_att)*0.3333*0.025;
+per_frame_6=en = min(1, max(0, (ven - 0.72)/0.70)); gu = min(1, max(0, (vb - 1.08)/0.55));
+per_frame_7=fp = fp + (0.72 + 0.56*en)/max(fps, 8); wp = wp + (0.30*sin(time*0.082) + gu*0.9)/max(fps, 8); dp = dp + (0.75 + 0.6*en)/max(fps, 8);
+per_frame_8=q1 = vb; q3 = vt; q4 = vbeat; q5 = ven; q27 = dp; q28 = wp; q29 = fp;
+warp_1=float hash1(float n) {
+warp_2=    return frac(sin(n * 127.13) * 43758.5453);
+warp_3=}
+warp_4=float hash2(float2 p) {
+warp_5=    return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453);
+warp_6=}
+warp_7=float asp() { return texsize.x * texsize.w; }
+warp_8=float3 paintTree(float3 col, float2 u, float cx, float top, float bot, float halfw, float cool) {
+warp_9=    float span = max(bot - top, 0.001);
+warp_10=    float fi = 0.0;
+warp_11=    float t = 0.0;
+warp_12=    float yTop = 0.0;
+warp_13=    float spread = 0.0;
+warp_14=    float thick = 0.0;
+warp_15=    float droop = 0.0;
+warp_16=    float ax = 0.0;
+warp_17=    float yn = 0.0;
+warp_18=    float upper = 0.0;
+warp_19=    float lower = 0.0;
+warp_20=    float inx = 0.0;
+warp_21=    float cov = 0.0;
+warp_22=    float band = 0.0;
+warp_23=    float shade = 0.0;
+warp_24=    float3 darkG = lerp(float3(0.012, 0.055, 0.030), float3(0.014, 0.038, 0.040), cool);
+warp_25=    float3 tipG = lerp(float3(0.12, 0.38, 0.16), float3(0.055, 0.15, 0.14), cool);
+warp_26=    float3 body = float3(0.0, 0.0, 0.0);
+warp_27=    float3 snowC = lerp(float3(0.94, 0.96, 0.98), float3(0.75, 0.82, 0.88), cool);
+warp_28=    for (int i = 0; i < 6; i++) {
+warp_29=        fi = 5.0 - float(i);
+warp_30=        t = fi / 5.0;
+warp_31=        yTop = top + span * t * 0.78;
+warp_32=        spread = halfw * (0.10 + 0.90 * pow(max(t, 0.001), 0.82));
+warp_33=        thick = span * 0.155;
+warp_34=        droop = span * (0.105 + 0.035 * t);
+warp_35=        ax = abs(u.x - cx);
+warp_36=        yn = saturate(ax / max(spread, 0.001));
+warp_37=        upper = yTop + droop * pow(yn, 1.35);
+warp_38=        upper = upper + sin(yn * 4.5 + fi * 1.3) * spread * 0.018;
+warp_39=        lower = upper + thick * (1.0 - 0.72 * yn) + thick * 0.30 * pow(abs(sin(yn * (2.0 + t * 2.0) * 3.14159 + fi * 0.7)), 0.6) * (0.35 + 0.65 * yn);
+warp_40=        inx = 1.0 - smoothstep(0.82, 1.0, ax / max(spread, 0.001));
+warp_41=        cov = inx * smoothstep(upper - 0.004, upper + 0.010, u.y);
+warp_42=        cov = cov * (1.0 - smoothstep(lower - 0.016, lower + 0.028, u.y));
+warp_43=        shade = pow(yn, 0.70);
+warp_44=        body = lerp(darkG, tipG, shade);
+warp_45=        body = body * lerp(1.05, 0.55, saturate((u.y - upper) / max(thick, 0.02))) * (0.80 + 0.32 * frac(sin(floor(u.x * 420.0) * 12.9898 + floor((u.y - upper) * 140.0 + u.x * 60.0) * 78.233) * 43758.5453));
+warp_46=        col = lerp(col, body, saturate(cov));
+warp_47=        band = inx * smoothstep(upper - 0.003, upper + 0.001, u.y);
+warp_48=        band = band * (1.0 - smoothstep(upper + 0.001, upper + 0.008 + 0.005 * yn, u.y));
+warp_49=        col = lerp(col, snowC, saturate(band) * lerp(0.92, 0.60, cool) * smoothstep(0.25, 0.65, 0.5 + 0.5 * sin(u.x * 61.0 + fi * 2.3) * sin(u.x * 23.0 - fi)));
+warp_50=    }
+warp_51=    return col;
+warp_52=}
+warp_53=float trunkCov(float2 u, float cx, float y0, float y1, float w) {
+warp_54=    float tw = w * (0.70 + 0.50 * saturate((u.y - y0) / max(y1 - y0, 0.001)));
+warp_55=    float d = abs(u.x - cx);
+warp_56=    float h = smoothstep(y0 - 0.008, y0 + 0.016, u.y) * (1.0 - smoothstep(y1 - 0.008, y1 + 0.016, u.y));
+warp_57=    return saturate((1.0 - smoothstep(tw * 0.30, tw, d)) * h);
+warp_58=}
+warp_59=float flake1(float2 u, float scale, float fall, float wind, float sz, float thresh) {
+warp_60=    float a = asp();
+warp_61=    float2 p = float2(u.x * a, u.y) * scale;
+warp_62=    p.y = p.y + fall;
+warp_63=    p.x = p.x + wind + sin(p.y * 0.27 + time * 0.35) * 0.16;
+warp_64=    float2 c = floor(p);
+warp_65=    float2 f = frac(p);
+warp_66=    float h1 = hash2(c);
+warp_67=    float h2 = hash2(c + float2(17.2, 3.1));
+warp_68=    float h3 = hash2(c + float2(1.7, 9.2));
+warp_69=    float2 d = f - float2(0.5 + (h2 - 0.5) * 0.40, 0.5 + (h3 - 0.5) * 0.40);
+warp_70=    float s = sz * (0.65 + 0.5 * h2);
+warp_71=    return step(thresh, h1) * exp(-dot(d, d) / max(s * s, 0.00002));
+warp_72=}
+warp_73=shader_body {
+warp_74=    float2 u = uv_orig;
+warp_75=    u.x = u.x + 0.010 * sin(time * 0.045);
+warp_76=    u.y = u.y + 0.005 * sin(time * 0.037 + 1.1);
+warp_77=    float a = asp();
+warp_78=    float beat = saturate(q4);
+warp_79=    float energy = saturate((q5 - 0.72) / 0.70);
+warp_80=    float fallk = lerp(0.72, 1.28, energy);
+warp_81=    float gust = saturate((q1 - 1.08) / 0.55);
+warp_82=    float wind = 0.30 * sin(time * 0.082) + gust * 0.90;
+warp_83=    float breath = 0.5 + 0.5 * sin(time * 0.52);
+warp_84=    float spark = saturate((q3 - 1.05) / 0.70);
+warp_85=    float mood = 0.5 + 0.5 * sin(time * 0.070);
+warp_86=    float3 col = lerp(float3(0.006, 0.010, 0.026), float3(0.020, 0.042, 0.072), smoothstep(0.0, 0.78, u.y));
+warp_87=    float2 moon = (u - float2(0.28, 0.10)) * float2(a, 1.0);
+warp_88=    float moonD = dot(moon, moon);
+warp_89=    col = col + float3(0.50, 0.60, 0.76) * (exp(-moonD / 0.012) * 0.13 + exp(-moonD / 0.0012) * 0.12);
+warp_90=    float2 qd = (u - float2(0.42, 0.46)) / float2(0.18, 0.155);
+warp_91=    float quiet = saturate(1.04 - dot(qd, qd));
+warp_92=    quiet = quiet * quiet;
+warp_93=    col = col * lerp(1.0, 0.58, quiet);
+warp_94=    float2 sg = float2(u.x * a, u.y) * float2(5.5, 3.2);
+warp_95=    float2 sid = floor(sg);
+warp_96=    float2 sf = frac(sg);
+warp_97=    float hs = hash2(sid);
+warp_98=    float h2s = hash2(sid + float2(4.2, 1.1));
+warp_99=    float h3s = hash2(sid + float2(8.0, 2.4));
+warp_100=    float2 sd = sf - float2(h2s, h3s);
+warp_101=    float stw = 0.60 + 0.40 * sin(time * (0.35 + hs * 0.4) + h2s * 6.0);
+warp_102=    float star = step(0.94, hs) * step(u.y, 0.58) * exp(-dot(sd, sd) / 0.0022) * stw;
+warp_103=    col = col + float3(0.82, 0.88, 0.98) * star * (0.50 + 0.30 * spark) * lerp(1.0, 0.20, quiet);
+warp_104=    float roll = sin(u.x * 2.0 + 0.3) * 0.046 + sin(u.x * 4.6 + 1.2) * 0.022 + sin(u.x * 1.05) * 0.028; float droll = cos(u.x * 2.0 + 0.3) * 0.092 + cos(u.x * 4.6 + 1.2) * 0.101 + cos(u.x * 1.05) * 0.029;
+warp_105=    float gy = 0.735 + roll; float hy = 0.668 + sin(u.x * 1.7 + 2.2) * 0.026 + sin(u.x * 5.1 + 0.4) * 0.008; float hill = smoothstep(hy - 0.002, hy + 0.003, u.y);
+warp_106=    col = lerp(col, lerp(float3(0.10, 0.13, 0.22), float3(0.20, 0.25, 0.36), saturate((u.y - hy) / 0.06)) * (0.92 + 0.08 * sin(u.x * 37.0)), hill * 0.96); float ground = smoothstep(gy - 0.003, gy + 0.004, u.y);
+warp_107=    float dep = saturate((u.y - gy) / 0.11); float crest = exp(-max(u.y - gy, 0.0) / 0.012) * ground; float lit = saturate(0.55 - droll * 2.6 + 0.25 * sin(u.x * 9.0 + 1.7) * dep);
+warp_108=    float gy2 = 0.905 + sin(u.x * 3.1 + 0.8) * 0.020 + sin(u.x * 7.3) * 0.006; float front = smoothstep(gy2 - 0.003, gy2 + 0.005, u.y); float hol = (1.0 - lit) * dep * (1.0 - front);
+warp_109=    float2 cb = (u - float2(0.300, hy - 0.022)) * float2(a, 1.0); float wall = step(abs(cb.x), 0.030) * step(abs(cb.y), 0.018); float ridge = -0.052 + 0.62 * abs(cb.x); float roof = step(ridge, cb.y) * step(cb.y, -0.016) * step(abs(cb.x), 0.040); float house = saturate(wall + roof); float rsnow = saturate(1.0 - abs(cb.y - ridge - 0.003) / 0.0035) * step(abs(cb.x), 0.041) * step(cb.y, -0.012);
+warp_110=    float3 gcol = lerp(float3(0.22, 0.29, 0.44), float3(0.84, 0.89, 0.96), saturate(lit * 0.78 + crest * 0.55 + front * 0.55)); gcol = lerp(gcol, float3(0.16, 0.22, 0.40), hol * 0.45); gcol = gcol * (0.97 + 0.03 * sin(u.x * 140.0 + u.y * 90.0) * sin(u.x * 61.0 - u.y * 230.0));
+warp_111=    col = lerp(col, float3(0.045, 0.034, 0.050), house * (1.0 - hill * 0.0)); col = lerp(col, float3(0.80, 0.85, 0.94), rsnow * 0.85); float2 wn = (cb - float2(0.0, 0.002)) * float2(1.0, 1.3); float win = step(abs(abs(wn.x) - 0.014), 0.0055) * step(abs(wn.y), 0.0075) * wall; col = col + float3(1.0, 0.68, 0.32) * (win * (0.80 + 0.20 * breath) + exp(-dot(wn, wn) / 0.0016) * 0.20); col = lerp(col, gcol, ground * 0.97);
+warp_112=    col = lerp(col, lerp(float3(0.62, 0.68, 0.82), float3(0.95, 0.97, 1.0), saturate(0.5 + 6.0 * (u.y - gy2) + 0.35 * sin(u.x * 5.0 + 0.6))), front * 0.55);
+warp_113=    float rcx = 0.755;
+warp_114=    float rtop = 0.055;
+warp_115=    float rbot = 0.845;
+warp_116=    float rhw = 0.198;
+warp_117=    float lcx = 0.135;
+warp_118=    float ltop = 0.40;
+warp_119=    float lbot = 0.805;
+warp_120=    float lhw = 0.062;
+warp_121=    col = lerp(col, float3(0.04, 0.026, 0.016), trunkCov(u, lcx, lbot - 0.04, lbot + 0.015, 0.008));
+warp_122=    col = lerp(col, float3(0.055, 0.032, 0.018), trunkCov(u, rcx, rbot - 0.055, rbot + 0.02, 0.015));
+warp_123=    col = paintTree(col, u, lcx, ltop, lbot, lhw, 1.0);
+warp_124=    col = paintTree(col, u, rcx, rtop, rbot, rhw, 0.0);
+warp_125=    float span = rbot - rtop;
+warp_126=    float2 sh = (u - float2(rcx, gy + 0.015)) * float2(a * 0.50, 2.4);
+warp_127=    col = col * lerp(1.0, 0.74, saturate(exp(-dot(sh, sh) / 0.035)) * ground);
+warp_128=    float fi = 0.0;
+warp_129=    float lt = 0.0;
+warp_130=    float spin = 0.0;
+warp_131=    float yL = 0.0;
+warp_132=    float wL = 0.0;
+warp_133=    float xL = 0.0;
+warp_134=    float live = 0.0;
+warp_135=    float hh = 0.0;
+warp_136=    float tw = 0.0;
+warp_137=    float facing = 0.0;
+warp_138=    float kind = 0.0;
+warp_139=    float2 dlt = float2(0.0, 0.0);
+warp_140=    float dd = 0.0;
+warp_141=    float halo = 0.0;
+warp_142=    float core = 0.0;
+warp_143=    float3 lc = float3(1.0, 0.78, 0.46);
+warp_144=    float iCenter = saturate((u.y - rtop) / (span * 0.92)) * 47.0;
+warp_145=    float pulse = 0.68 + 0.90 * beat;
+warp_146=    for (int k = 0; k < 9; k++) {
+warp_147=        fi = floor(iCenter + 0.5) + float(k) - 4.0;
+warp_148=        live = step(0.0, fi) * step(fi, 47.0);
+warp_149=        lt = fi / 47.0;
+warp_150=        spin = lt * 7.0 * 6.283185 + 0.4;
+warp_151=        yL = rtop + lt * span * 0.92 + abs(sin(spin)) * (0.012 + 0.020 * lt);
+warp_152=        wL = rhw * (0.12 + 0.76 * lt);
+warp_153=        xL = rcx + sin(spin) * wL * 0.78;
+warp_154=        hh = hash1(fi * 1.71 + 0.37);
+warp_155=        kind = hash1(fi * 2.17 + 0.41);
+warp_156=        tw = 0.40 + 0.60 * (0.5 + 0.5 * sin(time * (0.50 + hh * 1.25) + hh * 6.28));
+warp_157=        tw = tw * pulse * (0.84 + 0.16 * breath);
+warp_158=        facing = 0.38 + 0.62 * saturate(0.5 + 0.5 * cos(spin));
+warp_159=        lc = float3(1.00, 0.80, 0.48);
+warp_160=        lc = lerp(lc, float3(1.00, 0.66, 0.22), step(0.48, kind));
+warp_161=        lc = lerp(lc, float3(0.95, 0.20, 0.14), step(0.66, kind));
+warp_162=        lc = lerp(lc, float3(0.38, 0.82, 0.36), step(0.84, kind));
+warp_163=        dlt = (u - float2(xL, yL)) * float2(a, 1.0);
+warp_164=        dd = dot(dlt, dlt);
+warp_165=        halo = exp(-dd / (0.00105 * (1.0 + 1.05 * beat) * (0.62 + 0.38 * facing)));
+warp_166=        core = exp(-dd / 0.000032);
+warp_167=        col = col + lc * halo * 0.70 * tw * facing * live;
+warp_168=        col = col + float3(1.0, 0.97, 0.92) * core * 1.15 * tw * live;
+warp_169=    }
+warp_170=    float bt = 0.0;
+warp_171=    float bspin = 0.0;
+warp_172=    float bx = 0.0;
+warp_173=    float by = 0.0;
+warp_174=    float3 bc = float3(0.72, 0.10, 0.14);
+warp_175=    float body = 0.0;
+warp_176=    float spec = 0.0;
+warp_177=    float2 spv = float2(0.0, 0.0);
+warp_178=    for (int b = 0; b < 8; b++) {
+warp_179=        fi = float(b);
+warp_180=        bt = 0.22 + fi * 0.09;
+warp_181=        bspin = bt * 7.0 * 6.283185 + 2.4;
+warp_182=        bx = rcx + sin(bspin) * rhw * (0.12 + 0.76 * bt) * 0.55;
+warp_183=        by = rtop + bt * span * 0.90 + abs(sin(bspin)) * 0.02 + 0.01;
+warp_184=        kind = hash1(fi * 3.3 + 0.8);
+warp_185=        bc = float3(0.72, 0.10, 0.14);
+warp_186=        bc = lerp(bc, float3(0.95, 0.70, 0.18), step(0.26, kind));
+warp_187=        bc = lerp(bc, float3(0.15, 0.42, 0.22), step(0.52, kind));
+warp_188=        bc = lerp(bc, float3(0.84, 0.88, 0.92), step(0.76, kind));
+warp_189=        dlt = (u - float2(bx, by)) * float2(a, 1.0);
+warp_190=        dd = dot(dlt, dlt);
+warp_191=        body = exp(-dd / 0.00028);
+warp_192=        spv = dlt - float2(-0.008, -0.007);
+warp_193=        spec = exp(-dot(spv, spv) / 0.000010);
+warp_194=        col = lerp(col, bc * (0.70 + 0.30 * breath), saturate(body * 1.4));
+warp_195=        col = col + float3(1.0, 0.98, 0.94) * spec * (0.80 + 0.40 * beat);
+warp_196=        col = col + bc * exp(-dd / (0.0014 * (1.0 + 0.40 * beat))) * 0.18 * (0.70 + 0.45 * beat);
+warp_197=    }
+warp_198=    float2 tp = (u - float2(rcx, rtop - 0.010)) * float2(a, 1.0);
+warp_199=    float td = dot(tp, tp);
+warp_200=    float topper = exp(-td / 0.00006);
+warp_201=    float thalo = exp(-td / (0.0024 * (1.0 + 0.50 * beat)));
+warp_202=    float spike = exp(-abs(tp.x) * 52.0) * exp(-tp.y * tp.y * 480.0);
+warp_203=    spike = spike + exp(-abs(tp.y) * 52.0) * exp(-tp.x * tp.x * 480.0);
+warp_204=    spike = spike + 0.45 * exp(-abs(tp.x - tp.y) * 36.0) * exp(-(tp.x + tp.y) * (tp.x + tp.y) * 240.0);
+warp_205=    spike = spike + 0.45 * exp(-abs(tp.x + tp.y) * 36.0) * exp(-(tp.x - tp.y) * (tp.x - tp.y) * 240.0);
+warp_206=    float starB = (0.72 + 0.28 * breath) * (0.86 + 0.30 * beat) * lerp(0.92, 1.06, 1.0 - mood);
+warp_207=    col = col + float3(1.0, 0.90, 0.60) * (topper * 1.1 + spike * 0.38 + thalo * 0.42) * starB;
+warp_208=    for (int s = 0; s < 4; s++) {
+warp_209=        fi = float(s);
+warp_210=        lt = 0.18 + fi * 0.20;
+warp_211=        spin = lt * 4.2 * 6.283185 + 0.8;
+warp_212=        yL = ltop + lt * (lbot - ltop) * 0.86;
+warp_213=        xL = lcx + sin(spin) * lhw * (0.2 + 0.7 * lt);
+warp_214=        hh = hash1(fi * 4.1 + 2.2);
+warp_215=        tw = (0.45 + 0.55 * (0.5 + 0.5 * sin(time * (0.6 + hh) + fi))) * (0.60 + 0.55 * beat);
+warp_216=        dlt = (u - float2(xL, yL)) * float2(a, 1.0);
+warp_217=        dd = dot(dlt, dlt);
+warp_218=        lc = float3(1.0, 0.72, 0.38);
+warp_219=        col = col + lc * exp(-dd / (0.00045 * (1.0 + 0.5 * beat))) * 0.35 * tw;
+warp_220=        col = col + float3(1.0, 0.96, 0.90) * exp(-dd / 0.000025) * 0.45 * tw;
+warp_221=    }
+warp_222=    float2 pd = (u - float2(rcx, gy)) * float2(a * 0.40, 1.7);
+warp_223=    float pool = exp(-dot(pd, pd) / 0.06) * ground;
+warp_224=    col = lerp(col, float3(0.80, 0.58, 0.34), pool * (0.38 + 0.18 * beat + 0.06 * breath));
+warp_225=    float2 gp = float2(u.x * 16.0, (u.y - 0.74) * 30.0);
+warp_226=    float2 gid = floor(gp);
+warp_227=    float gh = hash2(gid + float2(2.0, 5.0));
+warp_228=    float2 gf = frac(gp) - float2(hash2(gid + 1.3), hash2(gid + 2.8));
+warp_229=    float glint = step(0.965, gh) * exp(-dot(gf, gf) * 40.0) * ground;
+warp_230=    glint = glint * (0.40 + 0.60 * sin(time * (1.1 + gh) + gh * 10.0));
+warp_231=    col = col + float3(0.96, 0.98, 1.0) * glint * 0.7;
+warp_232=    float farf = flake1(u, 26.0, 0.28 * q29, q28 * 0.20, 0.07, 0.72);
+warp_233=    float midf = flake1(u, 11.0, 0.72 * q29, q28 * 0.48, 0.13, 0.62);
+warp_234=    farf = farf * lerp(1.0, 0.35, quiet);
+warp_235=    midf = midf * lerp(1.0, 0.08, quiet);
+warp_236=    col = col + float3(0.82, 0.90, 0.98) * farf * 0.28;
+warp_237=    col = col + float3(1.0, 1.0, 1.0) * midf * 0.62;
+warp_238=    float nx = 0.0;
+warp_239=    float ny = 0.0;
+warp_240=    float ns = 0.0;
+warp_241=    for (int n = 0; n < 4; n++) {
+warp_242=        fi = float(n);
+warp_243=        hh = hash1(fi * 3.7 + 1.1);
+warp_244=        kind = hash1(fi * 5.9 + 0.6);
+warp_245=        nx = frac(0.12 + hh * 0.76 + q28 * 0.015 + 0.03 * sin(time * 0.2 + fi));
+warp_246=        ny = frac(kind * 0.63 + q29 * (0.022 + 0.010 * hh));
+warp_247=        dlt = (u - float2(nx, ny)) * float2(a, 1.0);
+warp_248=        dd = dot(dlt, dlt);
+warp_249=        ns = 0.0016 + 0.0012 * hh;
+warp_250=        live = 1.0 - quiet;
+warp_251=        col = col + float3(0.94, 0.96, 0.99) * exp(-dd / ns) * 0.32 * live;
+warp_252=        col = col + float3(1.0, 1.0, 1.0) * exp(-dd / 0.00005) * 0.70 * live;
+warp_253=    }
+warp_254=    ret = saturate(col + (frac(sin(dot(uv_orig * texsize.xy + time * 3.0, float2(12.9898, 78.233))) * 43758.5453) - 0.5) / 160.0);
+warp_255=}

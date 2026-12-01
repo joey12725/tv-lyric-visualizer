@@ -1,0 +1,183 @@
+// original: dusk over a calm sea, a low sun that slowly sets and rises, lcol cloud bands, a glitter path
+MILKDROP_PRESET_VERSION=201
+PSVERSION_WARP=2
+PSVERSION_COMP=2
+fRating=3.000000
+fGammaAdj=1.000000
+fDecay=0.000000
+fVideoEchoZoom=1.000000
+fVideoEchoAlpha=0.000000
+nVideoEchoOrientation=0
+nWaveMode=0
+bAdditiveWaves=0
+bWaveDots=0
+bWaveThick=0
+bModWaveAlphaByVolume=0
+bMaximizeWaveColor=0
+bTexWrap=0
+bDarkenCenter=0
+bRedBlueStereo=0
+bBrighten=0
+bDarken=0
+bSolarize=0
+bInvert=0
+fWaveAlpha=0.000000
+fWaveScale=1.000000
+fWaveSmoothing=0.000000
+fWaveParam=0.000000
+fModWaveAlphaStart=0.750000
+fModWaveAlphaEnd=0.950000
+fWarpAnimSpeed=1.000000
+fWarpScale=1.000000
+fZoomExponent=1.000000
+fShader=1.000000
+zoom=1.000000
+rot=0.000000
+cx=0.500000
+cy=0.500000
+dx=0.000000
+dy=0.000000
+warp=0.000000
+sx=1.000000
+sy=1.000000
+wave_r=0.600000
+wave_g=0.630000
+wave_b=0.680000
+wave_x=0.500000
+wave_y=0.500000
+ob_size=0.000000
+ob_r=0.000000
+ob_g=0.000000
+ob_b=0.000000
+ob_a=0.000000
+ib_size=0.000000
+ib_r=0.000000
+ib_g=0.000000
+ib_b=0.000000
+ib_a=0.000000
+nMotionVectorsX=0.000000
+nMotionVectorsY=0.000000
+mv_dx=0.000000
+mv_dy=0.000000
+mv_l=0.000000
+mv_r=1.000000
+mv_g=1.000000
+mv_b=1.000000
+mv_a=0.000000
+per_frame_init_1=vb = 1; vt = 1; havg = 1; vbeat = 0; ven = 1; ea = 0; wage = 10; wamp = 0;
+per_frame_1=vb = if(above(bass_att, vb), vb*0.45 + bass_att*0.55, vb*0.90 + bass_att*0.10);
+per_frame_2=vt = vt*0.75 + treb_att*0.25;
+per_frame_3=hit = (bass + treb)*0.5; hx = max(0, hit - havg - 0.10); havg = havg*0.90 + hit*0.10;
+per_frame_4=vbeat = max(vbeat*0.80, min(1, hx*0.9));
+per_frame_5=ven = ven*0.975 + (bass_att + mid_att + treb_att)*0.3333*0.025;
+per_frame_6=en = min(1, max(0, (ven - 0.72)/0.70)); ea = ea + (0.5 + 1.0*en)/max(fps, 8);
+per_frame_7=trig = above(hx*0.9, 0.30)*above(wage, 0.35); wamp = if(trig, min(1, 0.4 + hx*0.7), wamp); wage = if(trig, 0, wage + 1/max(fps, 8));
+per_frame_8=q1 = vb; q3 = vt; q4 = vbeat; q5 = ven; q6 = min(wage, 10); q7 = wamp; q30 = ea;
+warp_1=float fbm(float2 p) {
+warp_2=    float v = 0.0;
+warp_3=    float a = 0.5;
+warp_4=    for (int i = 0; i < 4; i++) {
+warp_5=        v += a * tex2D(sampler_noise_hq, p).x;
+warp_6=        p = float2(p.x * 1.9 - p.y * 0.6, p.x * 0.6 + p.y * 1.9) + float2(0.137, 0.271);
+warp_7=        a *= 0.5;
+warp_8=    }
+warp_9=    return v / 0.94;
+warp_10=}
+warp_11=float fbmh(float2 p) {
+warp_12=    float v = 0.0;
+warp_13=    float a = 0.5;
+warp_14=    for (int i = 0; i < 4; i++) {
+warp_15=        v += a * tex2D(sampler_noise_hq, p).x;
+warp_16=        p = p * 2.03 + float2(0.317, 0.129);
+warp_17=        a *= 0.5;
+warp_18=    }
+warp_19=    return v / 0.94;
+warp_20=}
+warp_21=float3 skyAt(float y, float dxs, float yh, float glowAmt) {
+warp_22=    float h = saturate((yh - y) / yh);
+warp_23=    float3 top = float3(0.035, 0.040, 0.120);
+warp_24=    float3 midc = float3(0.200, 0.095, 0.230);
+warp_25=    float3 low = float3(0.780, 0.300, 0.250);
+warp_26=    float3 hor = float3(0.950, 0.520, 0.260);
+warp_27=    float3 c = lerp(hor, low, smoothstep(0.0, 0.10, h));
+warp_28=    c = lerp(c, midc, smoothstep(0.08, 0.42, h));
+warp_29=    c = lerp(c, top, smoothstep(0.38, 0.95, h));
+warp_30=    float sunSide = exp(-dxs * dxs * 2.2);
+warp_31=    c *= 0.70 + 0.45 * sunSide * (1.0 - smoothstep(0.0, 0.6, h));
+warp_32=    c += float3(1.0, 0.55, 0.25) * exp(-h * 14.0) * glowAmt * (0.25 + 0.5 * sunSide);
+warp_33=    return c;
+warp_34=}
+warp_35=shader_body {
+warp_36=    float asp = texsize.x * texsize.w;
+warp_37=    float2 u = uv_orig;
+warp_38=    float x = (u.x - 0.5) * asp;
+warp_39=    float bsw = saturate((q1 - 0.85) / 0.9);
+warp_40=    float beat = saturate(q4);
+warp_41=    float energy = saturate((q5 - 0.72) / 0.70);
+warp_42=    float yh = 0.60;
+warp_43=    float elev = 0.055 * sin(time * 0.0175 + 0.6) - 0.005;
+warp_44=    float sx = 0.10 * sin(time * 0.0083 + 1.0);
+warp_45=    float sy = yh - 0.035 - elev;
+warp_46=    float sr = 0.055;
+warp_47=    float glowAmt = 0.55 + 0.35 * saturate(0.5 + elev * 10.0) + 0.30 * bsw + 0.10 * beat;
+warp_48=    float dxs = x - sx;
+warp_49=    float3 col = float3(0.0, 0.0, 0.0);
+warp_50=    float cdrift = time * 0.0015 + q30 * 0.0016;
+warp_51=    if (u.y < yh) {
+warp_52=        col = skyAt(u.y, dxs, yh, glowAmt);
+warp_53=        float2 sd = float2(dxs, u.y - sy);
+warp_54=        float sdist = length(sd);
+warp_55=        float vis = smoothstep(yh + 0.002, yh - 0.004, u.y);
+warp_56=        float disc = smoothstep(sr, sr - 0.004, sdist);
+warp_57=        float halo = exp(-sdist * sdist * 60.0) * 0.55 + exp(-sdist * sdist * 8.0) * 0.18;
+warp_58=        float3 sunC = lerp(float3(1.0, 0.94, 0.80), float3(1.0, 0.60, 0.30), smoothstep(0.0, sr, sdist)) * (0.78 + 0.22 * smoothstep(yh, yh - 0.04, u.y));
+warp_59=        col += sunC * (disc * 0.95 + halo * (0.8 + 0.3 * bsw)) * vis;
+warp_60=        float band = smoothstep(0.22, 0.32, u.y) * smoothstep(yh + 0.005, yh - 0.04, u.y);
+warp_61=        float2 cp = float2(x * 0.040 + cdrift, u.y * 0.62);
+warp_62=        float cl = fbmh(cp + float2(0.012 * sin(u.y * 40.0 + x * 0.6), 0.0));
+warp_63=        float cl2 = fbmh(float2(x * 0.034 - cdrift * 0.7 + 0.43, u.y * 1.10 + 0.21));
+warp_64=        float cover = smoothstep(0.35, 0.65, tex2D(sampler_noise_hq, float2(x * 0.010 + cdrift * 0.5, 0.71)).x);
+warp_65=        float streak = smoothstep(0.56, 0.72, cl) * band * (0.35 + 0.65 * cover);
+warp_66=        streak = max(streak, smoothstep(0.60, 0.76, cl2) * band * 0.8 * (1.0 - 0.6 * cover));
+warp_67=        float under = smoothstep(0.30, yh, u.y);
+warp_68=        float3 lcol = lerp(float3(0.90, 0.38, 0.42), float3(1.0, 0.68, 0.40), exp(-dxs * dxs * 3.0) * under);
+warp_69=        float3 shade = float3(0.16, 0.08, 0.20);
+warp_70=        float litAmt = 0.30 + 0.70 * under * (0.6 + 0.4 * exp(-dxs * dxs * 2.0));
+warp_71=        col = lerp(col, lerp(shade, lcol, litAmt) * (0.85 + 0.25 * bsw + 0.10 * beat), streak * 0.85);
+warp_72=        float hi = smoothstep(0.06, 0.26, u.y);
+warp_73=        float wisp = smoothstep(0.60, 0.80, fbmh(float2(x * 0.020 + cdrift * 0.6, u.y * 0.45 + 2.0))) * hi * (1.0 - band);
+warp_74=        col += float3(0.34, 0.16, 0.32) * wisp * 0.30;
+warp_75=        float2 sg = float2(x * 70.0, u.y * 70.0);
+warp_76=        float hs = frac(sin(dot(floor(sg), float2(127.1, 311.7))) * 43758.5453);
+warp_77=        float2 sf = frac(sg) - 0.5;
+warp_78=        float st = step(0.975, hs) * exp(-dot(sf, sf) * 120.0) * (1.0 - smoothstep(0.05, 0.40, u.y)) * (0.7 + 0.3 * sin(time * (0.6 + hs * 2.0) + hs * 50.0));
+warp_79=        col += float3(0.8, 0.85, 1.0) * st * 0.5 * (1.0 - wisp);
+warp_80=    } else {
+warp_81=        float dy = u.y - yh;
+warp_82=        float z = 0.05 / (dy + 0.004);
+warp_83=        float2 wp = float2(x * z * 0.05, z * 0.09 - time * 0.006);
+warp_84=        float wn = tex2D(sampler_noise_hq, wp + float2(time * 0.002, 0.0)).x + 0.5 * tex2D(sampler_noise_hq, wp * 2.7 + float2(-time * 0.003, 0.37)).x;
+warp_85=        float swell = sin(z * 1.6 - time * 0.55) * 0.5 + 0.5;
+warp_86=        float ry = yh - dy * (1.0 + 0.6 * (wn - 0.75)) - (wn - 0.75) * 0.02;
+warp_87=        float3 refl = skyAt(clamp(ry, 0.05, yh - 0.001), dxs + (wn - 0.75) * 0.05, yh, glowAmt);
+warp_88=        col = refl * (0.62 + 0.12 * swell) * lerp(1.0, 0.55, saturate(dy * 2.2));
+warp_89=        float pathW = 0.020 + dy * 0.45;
+warp_90=        float path = exp(-dxs * dxs / (pathW * pathW));
+warp_91=        float g1 = tex2D(sampler_noise_lq, float2(x * z * 0.9, z * 1.6 - time * 0.03)).x;
+warp_92=        float gl2 = tex2D(sampler_noise_lq, float2(x * z * 1.3 + 0.31, z * 2.2 - time * 0.045 + 0.5)).x;
+warp_93=        float spark = pow(saturate(g1 * gl2 * 1.4), 6.0);
+warp_94=        float trebK = 0.55 + 0.75 * saturate((q3 - 0.75) / 0.9);
+warp_95=        float sunUp = saturate(0.5 + elev * 12.0);
+warp_96=        float front = q6 * 0.38;
+warp_97=        float rip = exp(-(dy - front) * (dy - front) * 260.0) * q7 * exp(-q6 * 1.5);
+warp_98=        col += float3(1.0, 0.70, 0.42) * path * (0.22 * sunUp + 0.10 + 0.35 * rip) * (0.7 + 0.3 * swell);
+warp_99=        col += float3(1.0, 0.88, 0.66) * spark * path * (1.6 * trebK + 1.2 * rip) * (0.4 + 0.6 * sunUp);
+warp_100=        col += float3(0.9, 0.6, 0.5) * spark * 0.10 * (1.0 - path) * exp(-dy * 6.0);
+warp_101=        col *= 1.0 - 0.35 * smoothstep(0.15, 0.40, dy);
+warp_102=    }
+warp_103=    col += float3(1.0, 0.62, 0.32) * exp(-abs(u.y - yh) * 70.0) * 0.07 * glowAmt * exp(-dxs * dxs * 0.8);
+warp_104=    float2 vg = u - 0.5;
+warp_105=    col *= 1.0 - 0.45 * dot(vg, vg);
+warp_106=    col = 1.0 - exp(-col * 1.15);
+warp_107=    ret = saturate(col + (frac(sin(dot(uv_orig * texsize.xy + time * 3.0, float2(12.9898, 78.233))) * 43758.5453) - 0.5) / 160.0);
+warp_108=}

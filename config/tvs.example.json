@@ -1,0 +1,12 @@
+{
+  "_comment": "Copy to config/tvs.json (git-ignored). Optional: lets the hub start the TV app over ADB when a room is switched on in Home Assistant. Keys are room ids. host: the TV's IP or hostname with network ADB enabled. haEntity: an androidtv media_player in Home Assistant for the same TV (used instead of direct ADB when available). wake: a Home Assistant service called once when the TV does not answer (for example an IR power-on through a Broadlink). activity: another app to start instead of the bundled client.",
+  "living_room": {
+    "host": "192.0.2.20",
+    "haEntity": "media_player.living_room_tv",
+    "wake": {"service": "remote.send_command", "data": {"entity_id": "remote.living_room_ir", "device": "tv", "command": "power"}}
+  },
+  "bedroom": {
+    "host": null,
+    "hint": "192.0.2.21"
+  }
+}

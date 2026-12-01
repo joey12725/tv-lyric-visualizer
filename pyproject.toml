@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tv-lyric-visualizer"
+version = "0.1.0"
+description = "projectM music visualizer with procedural lyric typography, streamed to Android TVs and controlled from Home Assistant"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+authors = [{ name = "Joey Hersh" }]
+requires-python = ">=3.12,<3.13"
+keywords = ["music-visualizer", "projectm", "lyrics", "android-tv", "home-assistant", "mqtt", "music-assistant"]
+classifiers = [
+  "Programming Language :: Python :: 3.12",
+  "Operating System :: POSIX :: Linux",
+  "Topic :: Multimedia :: Graphics",
+  "Topic :: Multimedia :: Sound/Audio :: Players",
+]
+dependencies = [
+  "moderngl>=5.10",
+  "glcontext",
+  "numpy",
+  "freetype-py",
+  "uharfbuzz",
+  "pillow",
+  "aiohttp",
+  "pyyaml",
+  "aiosendspin==11.0.0",  # the Sendspin client; the version Music Assistant 2.10 runs
+  "paho-mqtt>=2.1,<3",    # Home Assistant bridge (MQTT discovery)
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[project.urls]
+Source = "https://github.com/joey12725/tv-lyric-visualizer"
+
+[project.scripts]
+tv-lyric-visualizer = "portal.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["portal*", "vizengine*", "aligner*"]
+
+[tool.setuptools.package-data]
+portal = ["data/*", "data/valence_sources/*"]
+vizengine = ["data/*.json", "data/milk/*", "data/icons/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["portal/tests", "vizengine/tests"]
+markers = ["gpu: needs an OpenGL 3.3 context and the built libprojectM"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["third_party", "out", "cache", "android"]
+
+[tool.ruff.lint]
+select = ["E9", "F63", "F7", "F82", "F401", "F811"]

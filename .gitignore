@@ -1,0 +1,41 @@
+# Python
+.venv/
+.venv-align/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Fetched and built by scripts/setup.sh (projectM, preset packs, fonts, theme tables)
+third_party/
+
+# Runtime output and caches (renders, captured songs, lyrics, scores)
+out/
+cache/
+
+# Your configuration and secrets
+config/local.json
+config/rooms.json
+config/tvs.json
+config/test_tracks.json
+config/ma_token
+config/ha_token
+config/api_token
+config/mqtt_login
+config/ha_login
+config/sendspin/
+config/icons/*
+!config/icons/README.md
+
+# Measurement data the census tools write
+vizengine/data/census*.json
+
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/*.keystore
+android/.idea/
+*.apk

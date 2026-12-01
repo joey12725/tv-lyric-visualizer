@@ -1,0 +1,29 @@
+{
+  "_comment": "Copy to config/rooms.json (git-ignored). Each key is a room id (lowercase letters, digits, _). name: shown in Home Assistant and on the TV. words: parts of Music Assistant player names that belong to this room (default: the name). Leave players/group_with null to detect them from Music Assistant. preview is the browser preview and is not a TV room. See docs/configuration.md for every key.",
+  "rooms": {
+    "living_room": {
+      "name": "Living Room",
+      "words": ["living room"],
+      "players": null,
+      "group_with": null,
+      "grouping": null,
+      "display_offset_ms": 0,
+      "codec": "auto",
+      "max_height": 2160,
+      "max_bitrate_k": null,
+      "fps": 30,
+      "group_while_playing": true
+    },
+    "bedroom": {
+      "name": "Bedroom",
+      "players": null,
+      "display_offset_ms": 0,
+      "codec": "auto",
+      "max_height": 1080
+    },
+    "preview": {
+      "grouping": "auto",
+      "display_offset_ms": 0
+    }
+  }
+}

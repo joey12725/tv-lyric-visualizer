@@ -1,0 +1,250 @@
+// original geometric preset for this project
+MILKDROP_PRESET_VERSION=201
+PSVERSION_WARP=2
+PSVERSION_COMP=2
+fRating=3.000000
+fGammaAdj=1.000000
+fDecay=0.000000
+fVideoEchoZoom=1.000000
+fVideoEchoAlpha=0.000000
+nVideoEchoOrientation=0
+nWaveMode=0
+bAdditiveWaves=0
+bWaveDots=0
+bWaveThick=0
+bModWaveAlphaByVolume=0
+bMaximizeWaveColor=0
+bTexWrap=0
+bDarkenCenter=0
+bRedBlueStereo=0
+bBrighten=0
+bDarken=0
+bSolarize=0
+bInvert=0
+fWaveAlpha=0.000000
+fWaveScale=1.000000
+fWaveSmoothing=0.000000
+fWaveParam=0.000000
+fModWaveAlphaStart=0.750000
+fModWaveAlphaEnd=0.950000
+fWarpAnimSpeed=1.000000
+fWarpScale=1.000000
+fZoomExponent=1.000000
+fShader=1.000000
+zoom=1.000000
+rot=0.000000
+cx=0.500000
+cy=0.500000
+dx=0.000000
+dy=0.000000
+warp=0.000000
+sx=1.000000
+sy=1.000000
+wave_r=0.600000
+wave_g=0.630000
+wave_b=0.680000
+wave_x=0.500000
+wave_y=0.500000
+ob_size=0.000000
+ob_r=0.000000
+ob_g=0.000000
+ob_b=0.000000
+ob_a=0.000000
+ib_size=0.000000
+ib_r=0.000000
+ib_g=0.000000
+ib_b=0.000000
+ib_a=0.000000
+nMotionVectorsX=0.000000
+nMotionVectorsY=0.000000
+mv_dx=0.000000
+mv_dy=0.000000
+mv_l=0.000000
+mv_r=1.000000
+mv_g=1.000000
+mv_b=1.000000
+mv_a=0.000000
+per_frame_init_1=vb = 1; vm = 1; vt = 1; havg = 1; vbeat = 0; ven = 1; ea = 0; eb = 0; p6 = 0; s6 = 0.35; d6 = 0; gp = 0;
+per_frame_1=vb = if(above(bass, vb), vb*0.45 + bass*0.55, vb*0.82 + bass*0.18);
+per_frame_2=vm = if(above(mid, vm), vm*0.45 + mid*0.55, vm*0.82 + mid*0.18);
+per_frame_3=vt = if(above(treb, vt), vt*0.45 + treb*0.55, vt*0.82 + treb*0.18);
+per_frame_4=hit = (bass + treb)*0.5; hx = max(0, hit - havg - 0.10); havg = havg*0.90 + hit*0.10;
+per_frame_5=vbeat = max(vbeat*0.82, min(1, hx*0.9));
+per_frame_6=ven = ven*0.975 + (bass_att + mid_att + treb_att)*0.3333*0.025;
+per_frame_7=ea = ea + min(1, max(0, (ven - 0.25)/1.2))/max(fps, 8); eb = eb + min(1, max(0, (vb - 0.70)/0.55))/max(fps, 8);
+per_frame_8=q1 = vb; q2 = vm; q3 = vt; q4 = vbeat; q5 = ven; q7 = havg; q8 = hx; q30 = ea; q31 = eb;
+warp_1=float gaa;
+warp_2=float3 k0;
+warp_3=float3 k1;
+warp_4=float3 k2;
+warp_5=float3 k3;
+warp_6=float pxcov(float d, float px) {
+warp_7=    float hw = gaa * px * 0.5;
+warp_8=    float core = saturate((hw - d) / max(gaa * 0.75, 0.000001));
+warp_9=    float halo = exp(-max(d - hw, 0.0) / max(gaa * (px * 1.05 + 4.2), 0.000001));
+warp_10=    return saturate(core + halo * 0.40);
+warp_11=}
+warp_12=float3 tone(float L) {
+warp_13=    float x = saturate(L);
+warp_14=    float3 c = lerp(k0, k1, saturate(x / 0.30));
+warp_15=    c = lerp(c, k2, saturate((x - 0.20) / 0.42));
+warp_16=    c = lerp(c, k3, saturate((x - 0.58) / 0.36));
+warp_17=    float y = dot(c, float3(0.2126, 0.7152, 0.0722));
+warp_18=    return saturate(c + (x - y));
+warp_19=}
+warp_20=float2 aspectp(float2 u) {
+warp_21=    return (u - 0.5) * float2(texsize.x * texsize.w, 1.0);
+warp_22=}
+warp_23=float segd(float2 p, float2 a, float2 b) {
+warp_24=    float2 pa = p - a;
+warp_25=    float2 ba = b - a;
+warp_26=    float h = saturate(dot(pa, ba) / max(dot(ba, ba), 0.000001));
+warp_27=    return length(pa - ba * h);
+warp_28=}
+warp_29=float polyEdge(float2 p, float R, float n, float rot) {
+warp_30=    float a = atan2(p.y, p.x) + rot;
+warp_31=    float sector = 6.2831853 / n;
+warp_32=    float m = a - sector * floor(a / sector);
+warp_33=    float hh = sector * 0.5;
+warp_34=    float cs = max(cos(m - hh), 0.15);
+warp_35=    return abs(length(p) * cs - R * cos(hh));
+warp_36=}
+warp_37=float hash1(float n) {
+warp_38=    return frac(sin(n * 127.13) * 43758.5453);
+warp_39=}
+warp_40=float beatv() { return saturate(q4); }
+warp_41=float bassv() { return saturate((q1 - 0.70) / 0.55); }
+warp_42=float trebv() { return saturate((q3 - 0.70) / 0.55); }
+warp_43=float energyv() { return saturate((q5 - 0.25) / 1.20); }
+warp_44=float paint(float3 dark, float3 midc, float3 hi, float3 hot) {
+warp_45=    k0 = dark; k1 = midc; k2 = hi; k3 = hot;
+warp_46=    return 0.0;
+warp_47=}
+warp_48=float3 vtx(float axis, float along, float u, float v) {
+warp_49=    float3 o;
+warp_50=    if (axis < 0.5) o = float3(along, u, v);
+warp_51=    else if (axis < 1.5) o = float3(u, along, v);
+warp_52=    else o = float3(u, v, along);
+warp_53=    return o * 2.0 - 1.0;
+warp_54=}
+warp_55=float3 proj3(float3 p3, float cx, float sx, float cy, float sy, float cz, float sz, float sc) {
+warp_56=    float y1 = p3.y * cx - p3.z * sx;
+warp_57=    float z1 = p3.y * sx + p3.z * cx;
+warp_58=    float x2 = p3.x * cy + z1 * sy;
+warp_59=    float z2 = -p3.x * sy + z1 * cy;
+warp_60=    float x3 = x2 * cz - y1 * sz;
+warp_61=    float y3 = x2 * sz + y1 * cz;
+warp_62=    float w = sc / (z2 + 3.5);
+warp_63=    return float3(x3 * w, y3 * w, z2);
+warp_64=}
+warp_65=float3 evoAt(float t, float period, float nstages) {
+warp_66=    float u = frac(t / period);
+warp_67=    float s = u * nstages;
+warp_68=    float stage = floor(s);
+warp_69=    float local = s - stage;
+warp_70=    float m = saturate((local - 0.84) / 0.16);
+warp_71=    m = m * m * (3.0 - 2.0 * m);
+warp_72=    float nxt = stage + 1.0;
+warp_73=    if (nxt > nstages - 0.5) nxt = 0.0;
+warp_74=    return float3(stage, nxt, m);
+warp_75=}
+warp_76=float3 octV(float i) {
+warp_77=    float3 o = float3(1.28, 0.0, 0.0);
+warp_78=    if (i > 0.5 && i < 1.5) o = float3(-1.28, 0.0, 0.0);
+warp_79=    if (i > 1.5 && i < 2.5) o = float3(0.0, 1.28, 0.0);
+warp_80=    if (i > 2.5 && i < 3.5) o = float3(0.0, -1.28, 0.0);
+warp_81=    if (i > 3.5 && i < 4.5) o = float3(0.0, 0.0, 1.28);
+warp_82=    if (i > 4.5) o = float3(0.0, 0.0, -1.28);
+warp_83=    return o;
+warp_84=}
+warp_85=float octI(float e, float endb) {
+warp_86=    float a = 0.0;
+warp_87=    float b = 2.0;
+warp_88=    if (e < 4.0) { a = 0.0; b = 2.0 + e; }
+warp_89=    else if (e < 8.0) { a = 1.0; b = e - 2.0; }
+warp_90=    else if (e < 10.0) { a = 2.0; b = 4.0 + (e - 8.0); }
+warp_91=    else { a = 3.0; b = 4.0 + (e - 10.0); }
+warp_92=    return (endb < 0.5) ? a : b;
+warp_93=}
+warp_94=float3 tetV(float i) {
+warp_95=    float3 o = float3(1.0, 1.0, 1.0);
+warp_96=    if (i > 0.5 && i < 1.5) o = float3(1.0, -1.0, -1.0);
+warp_97=    if (i > 1.5 && i < 2.5) o = float3(-1.0, 1.0, -1.0);
+warp_98=    if (i > 2.5 && i < 3.5) o = float3(-1.0, -1.0, 1.0);
+warp_99=    if (i > 3.5 && i < 4.5) o = float3(1.0, -1.0, 1.0);
+warp_100=    if (i > 4.5 && i < 5.5) o = float3(-1.0, 1.0, 1.0);
+warp_101=    if (i > 5.5 && i < 6.5) o = float3(1.0, 1.0, -1.0);
+warp_102=    if (i > 6.5) o = float3(-1.0, -1.0, -1.0);
+warp_103=    return o;
+warp_104=}
+warp_105=float tetI(float e, float endb) {
+warp_106=    float a = 0.0;
+warp_107=    float b = 1.0;
+warp_108=    if (e < 3.0) { a = 0.0; b = 1.0 + e; }
+warp_109=    else if (e < 4.0) { a = 1.0; b = 2.0; }
+warp_110=    else if (e < 5.0) { a = 1.0; b = 3.0; }
+warp_111=    else if (e < 6.0) { a = 2.0; b = 3.0; }
+warp_112=    else if (e < 9.0) { a = 4.0; b = 5.0 + (e - 6.0); }
+warp_113=    else if (e < 10.0) { a = 5.0; b = 6.0; }
+warp_114=    else if (e < 11.0) { a = 5.0; b = 7.0; }
+warp_115=    else { a = 6.0; b = 7.0; }
+warp_116=    return (endb < 0.5) ? a : b;
+warp_117=}
+warp_118=float solid(float2 p, float shape, float ax, float ay, float az, float sc, float px, float gain, float2 off) {
+warp_119=    float cx = cos(ax), sx = sin(ax);
+warp_120=    float cy = cos(ay), sy = sin(ay);
+warp_121=    float cz = cos(az), sz = sin(az);
+warp_122=    float acc = 0.0;
+warp_123=    for (int i = 0; i < 12; i++) {
+warp_124=        float fi = float(i);
+warp_125=        float3 A3;
+warp_126=        float3 B3;
+warp_127=        if (shape < 0.5) {
+warp_128=            float axis = floor(fi / 4.0);
+warp_129=            float kk = fi - axis * 4.0;
+warp_130=            float u = fmod(kk, 2.0);
+warp_131=            float v = floor(kk / 2.0);
+warp_132=            A3 = vtx(axis, 0.0, u, v);
+warp_133=            B3 = vtx(axis, 1.0, u, v);
+warp_134=        } else if (shape < 1.5) {
+warp_135=            A3 = octV(octI(fi, 0.0));
+warp_136=            B3 = octV(octI(fi, 1.0));
+warp_137=        } else {
+warp_138=            A3 = tetV(tetI(fi, 0.0));
+warp_139=            B3 = tetV(tetI(fi, 1.0));
+warp_140=        }
+warp_141=        float3 A = proj3(A3, cx, sx, cy, sy, cz, sz, sc);
+warp_142=        float3 B = proj3(B3, cx, sx, cy, sy, cz, sz, sc);
+warp_143=        float d = segd(p, A.xy + off, B.xy + off);
+warp_144=        float near = saturate((1.7 - (A.z + B.z) * 0.5) / 3.4);
+warp_145=        float lum = lerp(0.26, 1.0, near) * gain;
+warp_146=        acc = max(acc, pxcov(d, px * lerp(0.85, 1.25, near)) * lum);
+warp_147=    }
+warp_148=    return acc;
+warp_149=}
+warp_150=shader_body {
+warp_151=    gaa = texsize.w;
+warp_152=    float drift = 0.5 + 0.5 * sin(time * 0.06283);
+warp_153=    paint(lerp(float3(0.018, 0.020, 0.028), float3(0.016, 0.022, 0.034), drift), lerp(float3(0.20, 0.30, 0.42), float3(0.24, 0.32, 0.48), drift), lerp(float3(0.55, 0.72, 0.86), float3(0.62, 0.74, 0.80), drift), float3(0.95, 0.97, 1.00));
+warp_154=    float2 p = aspectp(uv_orig);
+warp_155=    float b = bassv();
+warp_156=    float sc1 = 0.78 * (1.0 + 0.06 * b + 0.10 * beatv());
+warp_157=    float sc2 = 0.46 * (1.0 + 0.05 * b);
+warp_158=    float3 ev = evoAt(time + 20.0, 192.0, 3.0);
+warp_159=    float ringN = 5.0 + 3.0 * (0.5 + 0.5 * sin(time * 0.0698));
+warp_160=    float acc = 0.0;
+warp_161=    float2 pc = p - float2(0.36, 0.0); acc = max(acc, pxcov(abs(length(pc) - 0.44), 3.2) * 0.24);
+warp_162=    acc = max(acc, pxcov(polyEdge(pc, 0.44, ringN, time * 0.07), 3.4) * 0.34);
+warp_163=    float g0 = 1.0 - ev.z;
+warp_164=    float g1 = ev.z;
+warp_165=    if (g0 > 0.03) {
+warp_166=        acc = max(acc, solid(p, ev.x, time * 0.31, time * 0.23, time * 0.11, sc1, 4.6, (0.72 + 0.40 * beatv()) * g0, float2(0.36, 0.0)));
+warp_167=        acc = max(acc, solid(p, ev.x, -time * 0.40, time * 0.28 + 0.8, time * 0.17, sc2, 5.0, 0.95 * g0, float2(0.36, 0.0)));
+warp_168=    }
+warp_169=    if (g1 > 0.03) {
+warp_170=        acc = max(acc, solid(p, ev.y, time * 0.31, time * 0.23, time * 0.11, sc1, 4.6, (0.72 + 0.40 * beatv()) * g1, float2(0.36, 0.0)));
+warp_171=        acc = max(acc, solid(p, ev.y, -time * 0.40, time * 0.28 + 0.8, time * 0.17, sc2, 5.0, 0.95 * g1, float2(0.36, 0.0)));
+warp_172=    }
+warp_173=    float bg = 0.034 + 0.040 * exp(-dot(pc, pc) * 1.6);
+warp_174=    ret = tone(max(bg, min(1.0, acc * (1.0 + 0.12 * beatv()) + max(0.0, trebv() - 0.55) * acc * 0.16)));
+warp_175=}

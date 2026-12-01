@@ -1,0 +1,124 @@
+// original: marbled ink, domain-warped veins of indigo, teal, plum and cream that fold slowly
+MILKDROP_PRESET_VERSION=201
+PSVERSION_WARP=2
+PSVERSION_COMP=2
+fRating=3.000000
+fGammaAdj=1.000000
+fDecay=0.000000
+fVideoEchoZoom=1.000000
+fVideoEchoAlpha=0.000000
+nVideoEchoOrientation=0
+nWaveMode=0
+bAdditiveWaves=0
+bWaveDots=0
+bWaveThick=0
+bModWaveAlphaByVolume=0
+bMaximizeWaveColor=0
+bTexWrap=0
+bDarkenCenter=0
+bRedBlueStereo=0
+bBrighten=0
+bDarken=0
+bSolarize=0
+bInvert=0
+fWaveAlpha=0.000000
+fWaveScale=1.000000
+fWaveSmoothing=0.000000
+fWaveParam=0.000000
+fModWaveAlphaStart=0.750000
+fModWaveAlphaEnd=0.950000
+fWarpAnimSpeed=1.000000
+fWarpScale=1.000000
+fZoomExponent=1.000000
+fShader=1.000000
+zoom=1.000000
+rot=0.000000
+cx=0.500000
+cy=0.500000
+dx=0.000000
+dy=0.000000
+warp=0.000000
+sx=1.000000
+sy=1.000000
+wave_r=0.600000
+wave_g=0.630000
+wave_b=0.680000
+wave_x=0.500000
+wave_y=0.500000
+ob_size=0.000000
+ob_r=0.000000
+ob_g=0.000000
+ob_b=0.000000
+ob_a=0.000000
+ib_size=0.000000
+ib_r=0.000000
+ib_g=0.000000
+ib_b=0.000000
+ib_a=0.000000
+nMotionVectorsX=0.000000
+nMotionVectorsY=0.000000
+mv_dx=0.000000
+mv_dy=0.000000
+mv_l=0.000000
+mv_r=1.000000
+mv_g=1.000000
+mv_b=1.000000
+mv_a=0.000000
+per_frame_init_1=vb = 1; vt = 1; havg = 1; vbeat = 0; ven = 1; dp = 0; d6 = 0; wq = 0;
+per_frame_1=vb = if(above(bass_att, vb), vb*0.45 + bass_att*0.55, vb*0.92 + bass_att*0.08);
+per_frame_2=vt = vt*0.90 + treb_att*0.10;
+per_frame_3=hit = (bass + treb)*0.5; hx = max(0, hit - havg - 0.10); havg = havg*0.90 + hit*0.10;
+per_frame_4=vbeat = max(vbeat*0.82, min(1, hx*0.9));
+per_frame_5=ven = ven*0.975 + (bass_att + mid_att + treb_att)*0.3333*0.025;
+per_frame_6=en = min(1, max(0, (ven - 0.72)/0.70)); dp = dp + (0.50 + 0.60*en)/max(fps, 8);
+per_frame_7=d6 = max(vbeat, d6*0.94); wq = wq + d6/max(fps, 8);
+per_frame_8=q1 = vb; q3 = vt; q4 = vbeat; q5 = ven; q6 = d6; q27 = dp; q28 = wq;
+warp_1=float nz(float2 p) {
+warp_2=    return tex2D(sampler_noise_hq, p * 0.018 + 0.37).x;
+warp_3=}
+warp_4=float fbm(float2 p) {
+warp_5=    float f = 0.5000 * nz(p);
+warp_6=    p = mul(float2x2(1.6, 1.2, -1.2, 1.6), p);
+warp_7=    f = f + 0.2500 * nz(p);
+warp_8=    p = mul(float2x2(1.6, 1.2, -1.2, 1.6), p);
+warp_9=    f = f + 0.1250 * nz(p);
+warp_10=    p = mul(float2x2(1.6, 1.2, -1.2, 1.6), p);
+warp_11=    f = f + 0.0625 * nz(p);
+warp_12=    return f / 0.9375;
+warp_13=}
+warp_14=shader_body {
+warp_15=    float2 u = uv_orig;
+warp_16=    float a = texsize.x * texsize.w;
+warp_17=    float beat = saturate(q4);
+warp_18=    float act = saturate(q6);
+warp_19=    float swell = saturate((q1 - 0.85) / 0.9);
+warp_20=    float sharp = saturate((q3 - 0.9) / 0.8);
+warp_21=    float F = q27 * 0.07;
+warp_22=    float2 p = (u - 0.5) * float2(a, 1.0) * 2.2;
+warp_23=    float2 c = float2(0.55 * sin(time * 0.021), 0.30 * cos(time * 0.017));
+warp_24=    float2 d = p - c;
+warp_25=    float tw = (0.9 + 0.55 * act) * exp(-dot(d, d) * 0.9) + 0.12 * q28 * 0.0;
+warp_26=    float cs = cos(tw);
+warp_27=    float sn = sin(tw);
+warp_28=    p = c + float2(cs * d.x - sn * d.y, sn * d.x + cs * d.y);
+warp_29=    float2 qv = float2(fbm(p + float2(0.0, F)), fbm(p + float2(5.2, 1.3) - float2(F * 0.8, 0.0)));
+warp_30=    float2 rv = float2(fbm(p + 3.6 * qv + float2(1.7, 9.2) + F * 0.5), fbm(p + 3.6 * qv + float2(8.3, 2.8) - F * 0.4));
+warp_31=    float f = fbm(p + 3.2 * rv);
+warp_32=    float band = (p.x * 0.55 + p.y * 0.30 + 9.0 * f + 2.5 * rv.x);
+warp_33=    float k = frac(band * 0.58) * 4.0;
+warp_34=    float kf = frac(k);
+warp_35=    float sm = smoothstep(0.30, 0.70, kf);
+warp_36=    float3 c0 = float3(0.060, 0.062, 0.170);
+warp_37=    float3 c1 = float3(0.070, 0.330, 0.390);
+warp_38=    float3 c2 = float3(0.520, 0.500, 0.640);
+warp_39=    float3 c3 = float3(0.330, 0.085, 0.270);
+warp_40=    float3 col = (k < 1.0) ? lerp(c0, c1, sm) : ((k < 2.0) ? lerp(c1, c2, sm) : ((k < 3.0) ? lerp(c2, c3, sm) : lerp(c3, c0, sm)));
+warp_41=    float edge = exp(-abs(kf - 0.5) * lerp(28.0, 44.0, sharp));
+warp_42=    col = col * (0.62 + 0.55 * smoothstep(0.25, 0.75, qv.x));
+warp_43=    col = col + float3(0.95, 0.88, 0.74) * edge * (0.22 + 0.25 * rv.y) * (0.85 + 0.35 * swell + 0.50 * beat);
+warp_44=    float fine = exp(-abs(frac(band * 5.1 + 0.3) - 0.5) * 60.0);
+warp_45=    col = col + float3(0.70, 0.80, 0.90) * fine * 0.07;
+warp_46=    float2 vg = (u - 0.5) * float2(1.0, 1.2);
+warp_47=    col = col * (1.0 - 0.55 * dot(vg, vg));
+warp_48=    ret = saturate(col + (frac(sin(dot(uv_orig * texsize.xy + time * 3.0, float2(12.9898, 78.233))) * 43758.5453) - 0.5) / 160.0);
+warp_49=}

@@ -1,0 +1,143 @@
+// original: a campfire of flame tongues in the lower half, dark smoke above, embers rising through the dark
+MILKDROP_PRESET_VERSION=201
+PSVERSION_WARP=2
+PSVERSION_COMP=2
+fRating=3.000000
+fGammaAdj=1.000000
+fDecay=0.000000
+fVideoEchoZoom=1.000000
+fVideoEchoAlpha=0.000000
+nVideoEchoOrientation=0
+nWaveMode=0
+bAdditiveWaves=0
+bWaveDots=0
+bWaveThick=0
+bModWaveAlphaByVolume=0
+bMaximizeWaveColor=0
+bTexWrap=0
+bDarkenCenter=0
+bRedBlueStereo=0
+bBrighten=0
+bDarken=0
+bSolarize=0
+bInvert=0
+fWaveAlpha=0.000000
+fWaveScale=1.000000
+fWaveSmoothing=0.000000
+fWaveParam=0.000000
+fModWaveAlphaStart=0.750000
+fModWaveAlphaEnd=0.950000
+fWarpAnimSpeed=1.000000
+fWarpScale=1.000000
+fZoomExponent=1.000000
+fShader=1.000000
+zoom=1.000000
+rot=0.000000
+cx=0.500000
+cy=0.500000
+dx=0.000000
+dy=0.000000
+warp=0.000000
+sx=1.000000
+sy=1.000000
+wave_r=0.600000
+wave_g=0.630000
+wave_b=0.680000
+wave_x=0.500000
+wave_y=0.500000
+ob_size=0.000000
+ob_r=0.000000
+ob_g=0.000000
+ob_b=0.000000
+ob_a=0.000000
+ib_size=0.000000
+ib_r=0.000000
+ib_g=0.000000
+ib_b=0.000000
+ib_a=0.000000
+nMotionVectorsX=0.000000
+nMotionVectorsY=0.000000
+mv_dx=0.000000
+mv_dy=0.000000
+mv_l=0.000000
+mv_r=1.000000
+mv_g=1.000000
+mv_b=1.000000
+mv_a=0.000000
+per_frame_init_1=vb = 1; vt = 1; havg = 1; vbeat = 0; ven = 1; fl = 0; rs = 0; sk = 0;
+per_frame_1=vb = if(above(bass_att, vb), vb*0.45 + bass_att*0.55, vb*0.90 + bass_att*0.10);
+per_frame_2=vt = vt*0.90 + treb_att*0.10;
+per_frame_3=hit = (bass + treb)*0.5; hx = max(0, hit - havg - 0.10); havg = havg*0.90 + hit*0.10;
+per_frame_4=vbeat = max(vbeat*0.82, min(1, hx*0.9));
+per_frame_5=ven = ven*0.975 + (bass_att + mid_att + treb_att)*0.3333*0.025;
+per_frame_6=en = min(1, max(0, (ven - 0.72)/0.70)); gu = min(1, max(0, (vb - 0.95)/0.80));
+per_frame_7=fl = fl + (0.55 + 0.45*en + 0.30*gu)/max(fps, 8); rs = rs + (0.10 + 0.06*en)/max(fps, 8); sk = sk + (0.16 + 0.10*en + 0.10*vbeat)/max(fps, 8);
+per_frame_8=q1 = vb; q3 = vt; q4 = vbeat; q5 = ven; q6 = gu; q27 = fl; q28 = rs; q29 = sk;
+warp_1=float hash1(float n) {
+warp_2=    return frac(sin(n * 127.13) * 43758.5453);
+warp_3=}
+warp_4=float nz(float2 p) {
+warp_5=    return tex2D(sampler_noise_hq, p).x;
+warp_6=}
+warp_7=float fbm(float2 p) {
+warp_8=    float v = 0.50 * tex2D(sampler_noise_hq, p).x;
+warp_9=    v += 0.25 * tex2D(sampler_noise_hq, p * 2.03 + float2(0.17, 0.31)).y;
+warp_10=    v += 0.125 * tex2D(sampler_noise_hq, p * 4.07 + float2(0.41, 0.07)).z;
+warp_11=    v += 0.0625 * tex2D(sampler_noise_hq, p * 8.13 + float2(0.73, 0.59)).x;
+warp_12=    return v / 0.9375;
+warp_13=}
+warp_14=shader_body {
+warp_15=    float2 u = uv_orig;
+warp_16=    float a = texsize.x * texsize.w;
+warp_17=    float x = (u.x - 0.5) * a;
+warp_18=    float h = 1.0 - u.y;
+warp_19=    float beat = saturate(q4);
+warp_20=    float gu = saturate(q6);
+warp_21=    float energy = saturate((q5 - 0.72) / 0.70);
+warp_22=    float tong = nz(float2(x * 0.055 + 0.31, 0.37 + q27 * 0.006));
+warp_23=    float H = (0.31 + 0.12 * gu + 0.10 * beat + 0.02 * sin(time * 0.21)) * (0.70 + 0.70 * saturate((tong - 0.25) * 1.8));
+warp_24=    float2 fp = float2(x * 0.15, h * 0.055 - q27 * 0.045);
+warp_25=    float2 wv = float2(fbm(fp * 0.9 + float2(0.5, 0.2)), fbm(fp * 0.9 + float2(0.13, 0.77))) - 0.5;
+warp_26=    float n = fbm(fp + wv * 0.10 + float2(0.0, 0.0));
+warp_27=    n = (n - 0.5) * 2.0 + 0.5;
+warp_28=    float n3 = nz(float2(x * 0.42 + 0.7, h * 0.16 - q27 * 0.085));
+warp_29=    float n2 = nz(float2(x * 0.34 + 0.2, h * 0.10 - q27 * 0.065));
+warp_30=    float shape = h / max(H, 0.05) + (n2 - 0.5) * 0.9 * smoothstep(0.1, 0.6, h / max(H, 0.05));
+warp_31=    float f = saturate((1.0 - shape) * 1.15 + (n - 0.5) * 1.7 - 0.08);
+warp_32=    f = f * (0.74 + 0.48 * n3) * smoothstep(1.75, 1.15, shape) * smoothstep(0.80, 0.52, h);
+warp_33=    f = saturate(f * (1.0 + 0.12 * beat));
+warp_34=    f = f * smoothstep(0.0, 0.02, h + 0.01);
+warp_35=    float3 col = float3(1.25 * f, 1.10 * pow(f, 2.0), 0.85 * pow(f, 4.5));
+warp_36=    col = col * float3(0.92, 0.78, 0.62);
+warp_37=    float bed = exp(-h * 11.0) * (0.55 + 0.45 * nz(float2(x * 0.4, q27 * 0.02)));
+warp_38=    col += float3(0.50, 0.15, 0.035) * bed * (0.75 + 0.35 * gu);
+warp_39=    col += float3(0.85, 0.38, 0.10) * exp(-h * 6.0) * beat * 0.34 * (0.5 + tong);
+warp_40=    float sm = fbm(float2(x * 0.05 + 0.6, h * 0.045 - q28 * 0.09));
+warp_41=    float smm = smoothstep(0.25, 0.75, h) * saturate((sm - 0.42) * 2.5);
+warp_42=    col += float3(0.075, 0.048, 0.040) * smm;
+warp_43=    col += float3(0.10, 0.03, 0.01) * smoothstep(0.75, 0.15, h) * 0.35;
+warp_44=    float life = 0.0;
+warp_45=    float cyc = 0.0;
+warp_46=    float k = 0.0;
+warp_47=    float k2 = 0.0;
+warp_48=    float2 d = float2(0.0, 0.0);
+warp_49=    float r = 0.0;
+warp_50=    float g = 0.0;
+warp_51=    float sy = 0.0;
+warp_52=    float sx = 0.0;
+warp_53=    for (int i = 0; i < 30; i++) {
+warp_54=        float fi = float(i);
+warp_55=        k = hash1(fi * 7.31 + 0.7);
+warp_56=        k2 = hash1(fi * 3.17 + 2.1);
+warp_57=        life = q29 * (0.55 + 0.60 * k2) + k;
+warp_58=        cyc = floor(life);
+warp_59=        life = life - cyc;
+warp_60=        sy = 0.10 + life * 0.92;
+warp_61=        sx = (hash1(fi * 1.93 + cyc * 13.7 + 0.3) - 0.5) * a * 0.75 + 0.05 * sin(life * 7.0 + k * 6.28 + time * 0.3);
+warp_62=        d = float2(x - sx, h - sy);
+warp_63=        r = 0.0035 + 0.0035 * k;
+warp_64=        g = exp(-dot(d, d) / (r * r)) + 0.18 * exp(-dot(d, d) / (r * r * 12.0));
+warp_65=        col += float3(1.0, 0.62, 0.26) * g * pow(1.0 - life, 1.4) * smoothstep(0.0, 0.06, life) * (0.80 + 1.5 * beat);
+warp_66=    }
+warp_67=    ret = saturate(col + (frac(sin(dot(uv_orig * texsize.xy + time * 3.0, float2(12.9898, 78.233))) * 43758.5453) - 0.5) / 160.0);
+warp_68=}

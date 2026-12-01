@@ -1,0 +1,18 @@
+# Experimental (see Dockerfile). Host networking so TVs and Music Assistant's Sendspin can reach it.
+services:
+  tv-lyric-visualizer:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - ../../config:/app/config
+      - ../../cache:/app/cache
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu, video, graphics, compute, utility]

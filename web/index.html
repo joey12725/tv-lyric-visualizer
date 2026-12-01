@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:,">
+<title>Visualizer</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="booting">
+<video id="video" muted playsinline disableremoteplayback></video>
+<div id="perf" hidden></div>
+<div id="veil"><div class="veil-text" id="veil-text">Connecting</div></div>
+
+<header id="top" class="chrome">
+  <div id="now">
+    <div id="now-title">Visualizer</div>
+    <div id="now-sub"></div>
+  </div>
+  <div id="stats" title="Stream statistics"></div>
+</header>
+
+<div id="notices" class="chrome"></div>
+
+<section id="panel" class="chrome" hidden>
+  <div class="pane" data-pane="looks">
+    <div class="simple">
+      <h3>Overlay</h3>
+      <div class="seg" id="preset-overlay" role="group" aria-label="Overlay">
+        <button type="button" data-simple-overlay="auto" title="Lyrics while a song plays, the icon while nothing plays">Auto</button><button type="button" data-simple-overlay="lyrics">Lyrics</button><button type="button" data-simple-overlay="icon">Icon</button><button type="button" data-simple-overlay="none">None</button>
+      </div>
+      <label class="row switch-row" id="no-lyrics-row" hidden title="In Auto: a song without lyrics shows the icon; off shows only the visual"><span>Icon for songs without lyrics</span>
+        <input type="checkbox" id="no-lyrics-icon" class="switch" checked></label>
+
+      <h3 class="gap">Preset</h3>
+      <div id="presets" class="presets"></div>
+
+      <h3 class="gap">Colours</h3>
+      <div id="palettes" class="palettes"></div>
+      <div id="color-swatches" class="color-swatches"></div>
+      <div class="hint" id="color-hint">Edit a swatch to set your own colours, or pick a palette above. Remove a swatch to use fewer than four.</div>
+
+      <div class="row stack bright-row">
+        <div class="row-head"><span>Brightness</span><output id="brightness-out">as designed</output></div>
+        <input type="range" id="brightness" min="0" max="1" step="0.01" value="0.5" aria-label="Brightness">
+        <div class="bright-scale" aria-hidden="true"><span>0</span><span class="mid">as designed</span><span>1</span></div>
+      </div>
+
+      <p class="hint keys" id="key-help"><b>0</b> or <b>A</b> auto · <b>1–8</b> first presets · <b>[</b> <b>]</b> previous and next · <b>L</b> lyrics · <b>I</b> overlay · <b>P</b> colours · <b>+</b> <b>−</b> brightness · <b>Space</b> next visual · <b>C</b> corner test · <b>F</b> fullscreen</p>
+    </div>
+
+    <details id="advanced" class="advanced">
+      <summary>Advanced</summary>
+      <div class="cols">
+        <div class="col">
+          <h3>Overlay</h3>
+          <div class="seg" id="overlay-seg">
+            <button data-overlay="auto">Auto</button><button data-overlay="lyrics">Lyrics</button><button data-overlay="icons">Icon</button><button data-overlay="off">None</button>
+          </div>
+          <div id="icon-opts" hidden>
+            <div class="row"><span>Icon</span><select id="icon"></select></div>
+            <div class="row stack">
+              <div class="row-head"><span>How many</span><output id="icon-count-out">1</output></div>
+              <input type="range" id="icon-count" min="1" max="6" step="1" value="1">
+            </div>
+            <div class="row stack">
+              <div class="row-head"><span>Distortion</span><output id="icon-distort-out">35%</output></div>
+              <input type="range" id="icon-distort" min="0" max="1" step="0.01" value="0.35">
+              <div class="hint">From a gentle bend in the flow to a lens that drags the picture along. Your own icons: any PNG or SVG with transparency in <code>config/icons/</code>.</div>
+            </div>
+            <div class="row"><span>Side hit colour</span><select id="icon-color" title="What a hit on a side does to the icon's colour">
+              <option value="random">Random</option><option value="cycle">Cycle</option><option value="room">Room colours</option><option value="off">Off</option></select></div>
+            <div class="row"><span>Corner hit</span><select id="icon-corner" title="What a hit in a corner does to the picture">
+              <option value="flood">Flood</option><option value="shockwave">Shockwave</option><option value="burst">Colour burst</option><option value="off">Off</option></select></div>
+            <div class="row"><span class="hint">Sends the icon into a corner within a few seconds (key <code>C</code>).</span><button id="icon-corner-test" class="pill">Corner test</button></div>
+          </div>
+          <label class="row switch-row" title="Keeps large areas from flashing more than three times a second"><span>Calm (flash limiter)</span>
+            <input type="checkbox" id="calm-toggle" class="switch" checked></label>
+          <div class="row stack">
+            <div class="row-head"><span>Lyric offset</span><output id="offset-out">0 ms</output></div>
+            <input type="range" id="offset" min="-2000" max="2000" step="10" value="0">
+            <div class="hint">For TV or soundbar delay. Negative shows the lyrics later (use it when the sound lags the picture), positive earlier. Double-click to reset. Saved in this browser.</div>
+          </div>
+        </div>
+        <div class="col wide">
+          <h3>Dials <button class="link" id="dials-auto">all auto</button></h3>
+          <div id="dials" class="dials"></div>
+          <h3 class="gap">Palette</h3>
+          <div id="swatches" class="swatches"></div>
+          <div class="row custom-row">
+            <span>Custom</span>
+            <input type="color" id="c0" value="#ff5a36"><input type="color" id="c1" value="#3b82f6"><input type="color" id="c2" value="#0b1026">
+            <button class="pill" id="custom-apply">Use</button>
+          </div>
+          <div class="row stack">
+            <div class="row-head"><span>Amount</span><output id="amount-out">60%</output></div>
+            <input type="range" id="amount" min="0" max="1" step="0.01" value="0.6">
+          </div>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div class="pane" data-pane="source">
+    <div class="cols">
+      <div class="col">
+        <h3>Source</h3>
+        <div class="seg" id="source-seg">
+          <button data-mode="live">Live</button><button data-mode="demo">Demo</button>
+        </div>
+        <div class="hint" id="source-hint"></div>
+        <h3 class="gap">Quality</h3>
+        <div class="seg" id="quality-seg">
+          <button type="button" data-quality="auto">Auto</button>
+          <button type="button" data-quality="high">High</button>
+          <button type="button" data-quality="medium">Medium</button>
+          <button type="button" data-quality="low">Low</button>
+        </div>
+        <div class="hint">Auto follows this link. Saved in this browser. <code>S</code> shows the stream readout.</div>
+      </div>
+      <div class="col wide">
+        <h3>Player</h3>
+        <select id="player"></select>
+        <div class="hint" id="player-hint"></div>
+        <h3 class="gap">Engine</h3>
+        <div class="hint" id="engine-hint"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<nav id="bar" class="chrome">
+  <button data-open="looks" title="Presets. 0 or A auto, 1–8, [ ] previous and next"><svg viewBox="0 0 24 24"><path d="M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v5H4zM13 14h7v5h-7z"/></svg><span id="look-name">Presets</span></button><span id="auto-reason" hidden></span>
+  <button data-open="source" title="Source and player"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span id="source-name">Source</span></button>
+  <span class="sep"></span>
+  <button id="btn-lyrics" title="Overlay: Auto, Lyrics, Icon, None (I). L switches lyrics on or off"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h9M5 17h12"/></svg><span id="overlay-name">Lyrics</span></button>
+  <button id="btn-next" title="Next visual (Space)"><svg viewBox="0 0 24 24"><path d="M6 5l9 7-9 7zM18 5v14"/></svg><span>Next</span></button>
+  <button id="btn-full" title="Fullscreen (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</nav>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

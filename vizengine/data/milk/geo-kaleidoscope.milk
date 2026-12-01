@@ -1,0 +1,232 @@
+// original geometric preset for this project
+MILKDROP_PRESET_VERSION=201
+PSVERSION_WARP=2
+PSVERSION_COMP=2
+fRating=3.000000
+fGammaAdj=1.000000
+fDecay=0.000000
+fVideoEchoZoom=1.000000
+fVideoEchoAlpha=0.000000
+nVideoEchoOrientation=0
+nWaveMode=0
+bAdditiveWaves=0
+bWaveDots=0
+bWaveThick=0
+bModWaveAlphaByVolume=0
+bMaximizeWaveColor=0
+bTexWrap=0
+bDarkenCenter=0
+bRedBlueStereo=0
+bBrighten=0
+bDarken=0
+bSolarize=0
+bInvert=0
+fWaveAlpha=0.000000
+fWaveScale=1.000000
+fWaveSmoothing=0.000000
+fWaveParam=0.000000
+fModWaveAlphaStart=0.750000
+fModWaveAlphaEnd=0.950000
+fWarpAnimSpeed=1.000000
+fWarpScale=1.000000
+fZoomExponent=1.000000
+fShader=1.000000
+zoom=1.000000
+rot=0.000000
+cx=0.500000
+cy=0.500000
+dx=0.000000
+dy=0.000000
+warp=0.000000
+sx=1.000000
+sy=1.000000
+wave_r=0.600000
+wave_g=0.630000
+wave_b=0.680000
+wave_x=0.500000
+wave_y=0.500000
+ob_size=0.000000
+ob_r=0.000000
+ob_g=0.000000
+ob_b=0.000000
+ob_a=0.000000
+ib_size=0.000000
+ib_r=0.000000
+ib_g=0.000000
+ib_b=0.000000
+ib_a=0.000000
+nMotionVectorsX=0.000000
+nMotionVectorsY=0.000000
+mv_dx=0.000000
+mv_dy=0.000000
+mv_l=0.000000
+mv_r=1.000000
+mv_g=1.000000
+mv_b=1.000000
+mv_a=0.000000
+per_frame_init_1=vb = 1; vm = 1; vt = 1; havg = 1; vbeat = 0; ven = 1; ea = 0; eb = 0; p6 = 0; s6 = 0.35; d6 = 0; gp = 0;
+per_frame_1=vb = if(above(bass, vb), vb*0.45 + bass*0.55, vb*0.82 + bass*0.18);
+per_frame_2=vm = if(above(mid, vm), vm*0.45 + mid*0.55, vm*0.82 + mid*0.18);
+per_frame_3=vt = if(above(treb, vt), vt*0.45 + treb*0.55, vt*0.82 + treb*0.18);
+per_frame_4=hit = (bass + treb)*0.5; hx = max(0, hit - havg - 0.10); havg = havg*0.90 + hit*0.10;
+per_frame_5=vbeat = max(vbeat*0.82, min(1, hx*0.9));
+per_frame_6=ven = ven*0.975 + (bass_att + mid_att + treb_att)*0.3333*0.025;
+per_frame_7=ea = ea + min(1, max(0, (ven - 0.25)/1.2))/max(fps, 8); eb = eb + min(1, max(0, (vb - 0.70)/0.55))/max(fps, 8);
+per_frame_8=q1 = vb; q2 = vm; q3 = vt; q4 = vbeat; q5 = ven; q7 = havg; q8 = hx; q30 = ea; q31 = eb;
+per_frame_9=s6 = s6*0.996 + (mid*0.45 + treb*0.35 + bass*0.20)*0.004; q6 = s6;
+warp_1=float gaa;
+warp_2=float haloK;
+warp_3=float haloA;
+warp_4=float3 k0;
+warp_5=float3 k1;
+warp_6=float3 k2;
+warp_7=float3 k3;
+warp_8=float pxcov(float d, float px) {
+warp_9=    float hw = gaa * px * 0.5;
+warp_10=    float core = saturate((hw - d) / max(gaa * 0.65, 0.000001));
+warp_11=    float halo = exp(-max(d - hw, 0.0) / max(gaa * haloK, 0.000001));
+warp_12=    return saturate(core + halo * haloA);
+warp_13=}
+warp_14=float fillcov(float d) {
+warp_15=    return saturate(0.55 - d / max(gaa * 1.15, 0.000001));
+warp_16=}
+warp_17=float3 tone(float L) {
+warp_18=    float x = saturate(L);
+warp_19=    float3 c = lerp(k0, k1, saturate(x / 0.28));
+warp_20=    c = lerp(c, k2, saturate((x - 0.18) / 0.40));
+warp_21=    c = lerp(c, k3, saturate((x - 0.55) / 0.38));
+warp_22=    float y = dot(c, float3(0.2126, 0.7152, 0.0722));
+warp_23=    return saturate(c + (x - y));
+warp_24=}
+warp_25=float2 aspectp(float2 u) {
+warp_26=    return (u - 0.5) * float2(texsize.x * texsize.w, 1.0);
+warp_27=}
+warp_28=float segd(float2 p, float2 a, float2 b) {
+warp_29=    float2 pa = p - a;
+warp_30=    float2 ba = b - a;
+warp_31=    float h = saturate(dot(pa, ba) / max(dot(ba, ba), 0.000001));
+warp_32=    return length(pa - ba * h);
+warp_33=}
+warp_34=float polyEdge(float2 p, float R, float n, float rot) {
+warp_35=    float a = atan2(p.y, p.x) + rot;
+warp_36=    float sector = 6.2831853 / max(n, 3.0);
+warp_37=    float m = a - sector * floor(a / sector);
+warp_38=    float hh = sector * 0.5;
+warp_39=    float cs = max(cos(m - hh), 0.12);
+warp_40=    return abs(length(p) * cs - R * cos(hh));
+warp_41=}
+warp_42=float hash1(float n) {
+warp_43=    return frac(sin(n * 127.13) * 43758.5453);
+warp_44=}
+warp_45=float beatv() { return saturate(q4); }
+warp_46=float energyv() { return saturate((q5 - 0.25) / 1.20); }
+warp_47=float paint(float3 dark, float3 midc, float3 hi, float3 hot) {
+warp_48=    k0 = dark; k1 = midc; k2 = hi; k3 = hot;
+warp_49=    return 0.0;
+warp_50=}
+warp_51=float3 evoAt(float t, float period, float nstages) {
+warp_52=    float u = frac(t / period);
+warp_53=    float s = u * nstages;
+warp_54=    float stage = floor(s);
+warp_55=    float local = s - stage;
+warp_56=    float m = saturate((local - 0.88) / 0.12);
+warp_57=    m = m * m * (3.0 - 2.0 * m);
+warp_58=    float nxt = stage + 1.0;
+warp_59=    if (nxt > nstages - 0.5) nxt = 0.0;
+warp_60=    return float3(stage, nxt, m);
+warp_61=}
+warp_62=float dirOf(float stage) {
+warp_63=    float e = stage * 0.5;
+warp_64=    e = e - floor(e);
+warp_65=    return (e < 0.25) ? 1.0 : -1.0;
+warp_66=}
+warp_67=float sdRound(float2 p, float2 b, float r) {
+warp_68=    float2 q = abs(p) - b + r;
+warp_69=    return length(float2(max(q.x, 0.0), max(q.y, 0.0))) + min(max(q.x, q.y), 0.0) - r;
+warp_70=}
+warp_71=
+warp_72=
+warp_73=float foldN(float k) {
+warp_74=    float n = 5.0;
+warp_75=    if (k > 0.5) n = 8.0;
+warp_76=    if (k > 1.5) n = 6.0;
+warp_77=    if (k > 2.5) n = 4.0;
+warp_78=    if (k > 3.5) n = 7.0;
+warp_79=    if (k > 4.5) n = 9.0;
+warp_80=    return n;
+warp_81=}
+warp_82=float foldB(float k) {
+warp_83=    float n = 6.0;
+warp_84=    if (k > 0.5) n = 4.0;
+warp_85=    if (k > 1.5) n = 8.0;
+warp_86=    if (k > 2.5) n = 3.0;
+warp_87=    if (k > 3.5) n = 5.0;
+warp_88=    return n;
+warp_89=}
+warp_90=float mandala(float2 p, float folds, float rot, float crot, float bloom, float motif) {
+warp_91=    float rr = length(p);
+warp_92=    float hole = saturate((rr - 0.248) / 0.014);
+warp_93=    float sector = 6.2831853 / max(folds, 3.0);
+warp_94=    float th = atan2(p.y, p.x) + rot;
+warp_95=    float local = th - sector * floor(th / sector);
+warp_96=    if (local < 0.0) local += sector;
+warp_97=    float wedge = abs(local - sector * 0.5);
+warp_98=    float th2 = atan2(p.y, p.x) + crot;
+warp_99=    float local2 = th2 - sector * floor(th2 / sector);
+warp_100=    if (local2 < 0.0) local2 += sector;
+warp_101=    float wedge2 = abs(local2 - sector * 0.5);
+warp_102=    float win = hole * saturate((rr - 0.300) / 0.016) * saturate((0.90 * bloom - rr) / 0.028);
+warp_103=    float flare = 0.70 + 0.30 * beatv();
+warp_104=    float acc = 0.0;
+warp_105=    float d0 = rr * abs(sin(wedge));
+warp_106=    acc = max(acc, pxcov(d0, 4.6 * (1.0 + 0.40 * beatv())) * 0.82 * (1.0 + 0.45 * beatv()) * win);
+warp_107=    float d1 = rr * abs(sin(wedge2));
+warp_108=    acc = max(acc, pxcov(d1, 3.4) * 0.48 * win);
+warp_109=    float r1 = 0.35 * bloom;
+warp_110=    float r2 = 0.46 * bloom;
+warp_111=    float r3 = 0.57 * bloom;
+warp_112=    float r4 = 0.68 * bloom;
+warp_113=    float r5 = 0.80 * bloom;
+warp_114=    acc = max(acc, pxcov(abs(rr - r1), 3.4) * 0.38 * hole);
+warp_115=    acc = max(acc, pxcov(abs(rr - r2), 3.8) * 0.52 * hole);
+warp_116=    acc = max(acc, pxcov(abs(rr - r3), 4.2) * 0.66 * hole);
+warp_117=    acc = max(acc, pxcov(abs(rr - r4), 4.6) * (0.82 * flare) * hole);
+warp_118=    acc = max(acc, pxcov(abs(rr - r5), 3.6) * (0.58 * flare) * hole);
+warp_119=    float2 s1 = float2(cos(wedge) * rr, sin(wedge) * rr);
+warp_120=    float2 s2 = float2(cos(wedge2) * rr, sin(wedge2) * rr);
+warp_121=    acc = max(acc, pxcov(length(s1 - float2(r2, 0.0)), 8.5) * 0.92 * hole);
+warp_122=    acc = max(acc, pxcov(length(s2 - float2(r4, 0.0)), 7.5) * (0.78 * flare) * hole);
+warp_123=    float2 ct = float2(0.52 * bloom, 0.0);
+warp_124=    float triW = saturate(1.0 - abs(motif - 0.16) * 4.2);
+warp_125=    float diaW = saturate(1.0 - abs(motif - 0.50) * 4.2);
+warp_126=    float hexW = saturate(1.0 - abs(motif - 0.84) * 4.2);
+warp_127=    float2 tA = ct + float2(-0.085, 0.0);
+warp_128=    float2 tB = ct + float2(0.078, 0.062);
+warp_129=    float2 tC = ct + float2(0.078, -0.062);
+warp_130=    float tri = min(segd(s1, tA, tB), min(segd(s1, tB, tC), segd(s1, tC, tA)));
+warp_131=    acc = max(acc, pxcov(tri, 3.4) * 0.95 * hole * triW);
+warp_132=    float dia = polyEdge(s1 - ct, 0.070, 4.0, 0.78);
+warp_133=    acc = max(acc, pxcov(dia, 3.2) * 0.88 * hole * diaW);
+warp_134=    float hx = polyEdge(s1 - ct, 0.062, 6.0, 0.2);
+warp_135=    acc = max(acc, pxcov(hx, 3.1) * 0.82 * hole * hexW);
+warp_136=    float wash = exp(-abs(rr - r4) / 0.040) * 0.26 * beatv() * hole;
+warp_137=    acc = max(acc, wash);
+warp_138=    return acc;
+warp_139=}
+warp_140=shader_body {
+warp_141=    gaa = texsize.w;
+warp_142=    haloK = 12.0;
+warp_143=    haloA = 0.55;
+warp_144=    paint(float3(0.010, 0.011, 0.016), float3(0.22, 0.23, 0.27), float3(0.55, 0.56, 0.60), float3(0.95, 0.96, 0.98));
+warp_145=    float2 p = aspectp(uv_orig);
+warp_146=    float3 ev = evoAt(time + 12.0, 300.0, 6.0);
+warp_147=    float bloom = 0.98 + 0.10 * saturate((q6 - 0.22) / 0.55);
+warp_148=    bloom *= 1.0 + 0.14 * beatv();
+warp_149=    float motif = frac(time / 68.0);
+warp_150=    float spin = (0.46 * time + 0.128 * q30);
+warp_151=    float crot = -(0.30 * time + 0.096 * q30);
+warp_152=    float a = mandala(p, foldN(ev.x), spin * dirOf(ev.x), crot, bloom, motif);
+warp_153=    float b = mandala(p, foldN(ev.y), spin * dirOf(ev.y), crot, bloom, motif);
+warp_154=    float acc = max(a * (1.0 - ev.z), b * ev.z);
+warp_155=    ret = tone(max(0.012, acc));
+warp_156=}

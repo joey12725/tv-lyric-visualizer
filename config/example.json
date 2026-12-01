@@ -1,0 +1,26 @@
+{
+  "_comment": "Copy to config/local.json (git-ignored) and edit. Every key is optional. See docs/configuration.md.",
+  "ma_url": "http://music-assistant.local:8095",
+  "ma_token_file": "config/ma_token",
+  "sendspin": true,
+  "sendspin_url": null,
+  "default_look": "auto",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "lrclib": true,
+  "align": false,
+
+  "ha": false,
+  "mqtt_host": "homeassistant.local",
+  "mqtt_port": 1883,
+  "mqtt_login_file": "config/mqtt_login",
+  "ha_url": "http://homeassistant.local:8123",
+  "ha_token_file": "config/ha_token",
+  "ha_open_event": "tv_visualizer_command",
+  "hub_url": null,
+
+  "tv_open": {"devices": "config/tvs.json", "adb": true, "ir_wake": true, "scan_lan": false},
+
+  "api_token_file": "config/api_token"
+}

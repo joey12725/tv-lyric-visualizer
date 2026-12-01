@@ -1,0 +1,250 @@
+// original geometric preset for this project
+MILKDROP_PRESET_VERSION=201
+PSVERSION_WARP=2
+PSVERSION_COMP=2
+fRating=3.000000
+fGammaAdj=1.000000
+fDecay=0.000000
+fVideoEchoZoom=1.000000
+fVideoEchoAlpha=0.000000
+nVideoEchoOrientation=0
+nWaveMode=0
+bAdditiveWaves=0
+bWaveDots=0
+bWaveThick=0
+bModWaveAlphaByVolume=0
+bMaximizeWaveColor=0
+bTexWrap=0
+bDarkenCenter=0
+bRedBlueStereo=0
+bBrighten=0
+bDarken=0
+bSolarize=0
+bInvert=0
+fWaveAlpha=0.000000
+fWaveScale=1.000000
+fWaveSmoothing=0.000000
+fWaveParam=0.000000
+fModWaveAlphaStart=0.750000
+fModWaveAlphaEnd=0.950000
+fWarpAnimSpeed=1.000000
+fWarpScale=1.000000
+fZoomExponent=1.000000
+fShader=1.000000
+zoom=1.000000
+rot=0.000000
+cx=0.500000
+cy=0.500000
+dx=0.000000
+dy=0.000000
+warp=0.000000
+sx=1.000000
+sy=1.000000
+wave_r=0.600000
+wave_g=0.630000
+wave_b=0.680000
+wave_x=0.500000
+wave_y=0.500000
+ob_size=0.000000
+ob_r=0.000000
+ob_g=0.000000
+ob_b=0.000000
+ob_a=0.000000
+ib_size=0.000000
+ib_r=0.000000
+ib_g=0.000000
+ib_b=0.000000
+ib_a=0.000000
+nMotionVectorsX=0.000000
+nMotionVectorsY=0.000000
+mv_dx=0.000000
+mv_dy=0.000000
+mv_l=0.000000
+mv_r=1.000000
+mv_g=1.000000
+mv_b=1.000000
+mv_a=0.000000
+per_frame_init_1=n = 0;
+per_frame_init_2=loop(16, exec3(gmegabuf(n) = 0.07, gmegabuf(16 + n) = 0.09, exec3(gmegabuf(32 + n) = 0.02, gmegabuf(80 + n) = 0, n = n + 1)));
+per_frame_init_3=gmegabuf(70) = 1;
+per_frame_init_4=gmegabuf(71) = 1;
+per_frame_init_5=gmegabuf(72) = 1;
+per_frame_init_6=gmegabuf(73) = 0.01;
+per_frame_1=dt = 1 / max(fps, 8);
+per_frame_2=ba = gmegabuf(70) * 0.90 + bass_att * 0.10;
+per_frame_3=ma = gmegabuf(71) * 0.90 + mid_att * 0.10;
+per_frame_4=ta = gmegabuf(72) * 0.90 + treb_att * 0.10;
+per_frame_5=gmegabuf(70) = ba;
+per_frame_6=gmegabuf(71) = ma;
+per_frame_7=gmegabuf(72) = ta;
+per_frame_8=bsp = max(0, bass_att - ba - 0.08);
+per_frame_9=msp = max(0, mid_att - ma - 0.08);
+per_frame_10=tsp = max(0, treb_att - ta - 0.08);
+per_frame_11=n = 0;
+per_frame_12=sumc = 0;
+per_frame_13=loop(16, exec3(exec3(cap = gmegabuf(80 + n) * 8, gmegabuf(80 + n) = 0, avg = gmegabuf(32 + n) * 0.994 + max(0, cap) * 0.006),exec3(gmegabuf(32 + n) = max(0.002, avg), spec = min(3, cap / max(0.002, avg)), bw = max(0, 1 - n / 4.5)),exec3(exec3(mw = max(0, 1 - abs(n - 7) / 5), tw = max(0, (n - 11) / 4.5), kick = min(1, (bsp * bw + msp * mw + tsp * tw) * 1.3)),exec3(specn = min(1, max(0, spec - 0.55) * 0.80), loud = min(1, gmegabuf(73) * 22), flr = 0.09 + 0.055 * sin(time * 0.55 + n * 0.85) + 0.03 * sin(time * 0.23 + n * 1.7)),exec3(exec3(target = max(flr * (0.40 + 0.60 * (1 - loud)), min(1, 0.21 * spec * (0.30 + 0.70 * loud) + 0.12 * kick)), old = gmegabuf(n), mixk = if(above(target, old), 1 - exp(-dt * 24), 1 - exp(-dt * 13))),exec3(h = min(1, max(old + (target - old) * mixk, kick * 0.30)), pk = min(1.2, max(h, gmegabuf(16 + n) - dt * 0.45)), gmegabuf(n) = h),exec3(gmegabuf(16 + n) = min(1, pk), sumc = sumc + max(0, cap), n = n + 1)))));
+per_frame_14=gmegabuf(73) = gmegabuf(73) * 0.975 + (sumc / 16) * 0.025;
+per_frame_15=q1 = gmegabuf(0);
+per_frame_16=q2 = gmegabuf(1);
+per_frame_17=q3 = gmegabuf(2);
+per_frame_18=q4 = gmegabuf(3);
+per_frame_19=q5 = gmegabuf(4);
+per_frame_20=q6 = gmegabuf(5);
+per_frame_21=q7 = gmegabuf(6);
+per_frame_22=q8 = gmegabuf(7);
+per_frame_23=q9 = gmegabuf(8);
+per_frame_24=q10 = gmegabuf(9);
+per_frame_25=q11 = gmegabuf(10);
+per_frame_26=q12 = gmegabuf(11);
+per_frame_27=q13 = gmegabuf(12);
+per_frame_28=q14 = gmegabuf(13);
+per_frame_29=q15 = gmegabuf(14);
+per_frame_30=q16 = gmegabuf(15);
+per_frame_31=q17 = gmegabuf(16);
+per_frame_32=q18 = gmegabuf(17);
+per_frame_33=q19 = gmegabuf(18);
+per_frame_34=q20 = gmegabuf(19);
+per_frame_35=q21 = gmegabuf(20);
+per_frame_36=q22 = gmegabuf(21);
+per_frame_37=q23 = gmegabuf(22);
+per_frame_38=q24 = gmegabuf(23);
+per_frame_39=q25 = gmegabuf(24);
+per_frame_40=q26 = gmegabuf(25);
+per_frame_41=q27 = gmegabuf(26);
+per_frame_42=q28 = gmegabuf(27);
+per_frame_43=q29 = gmegabuf(28);
+per_frame_44=q30 = gmegabuf(29);
+per_frame_45=q31 = gmegabuf(30);
+per_frame_46=q32 = gmegabuf(31);
+wavecode_0_enabled=1
+wavecode_0_samples=128
+wavecode_0_sep=0
+wavecode_0_bSpectrum=1
+wavecode_0_bUseDots=0
+wavecode_0_bDrawThick=0
+wavecode_0_bAdditive=0
+wavecode_0_scaling=1.000000
+wavecode_0_smoothing=0.000000
+wavecode_0_r=0.000000
+wavecode_0_g=0.000000
+wavecode_0_b=0.000000
+wavecode_0_a=0.000000
+wave_0_per_point1=bi = min(15, floor(pow(max(sample, 0.0002), 0.50) * 16));
+wave_0_per_point2=gmegabuf(80 + bi) = max(gmegabuf(80 + bi), value1 + value2);
+wave_0_per_point3=x = 0.5;
+wave_0_per_point4=y = 2;
+wave_0_per_point5=a = 0;
+warp_1=float gaa;
+warp_2=float3 k0;
+warp_3=float3 k1;
+warp_4=float3 k2;
+warp_5=float3 k3;
+warp_6=float fill(float d) {
+warp_7=    float aa = max(gaa * 1.2, 0.00045);
+warp_8=    float core = saturate(0.55 - d / aa);
+warp_9=    float edge = exp(-max(d, 0.0) / max(gaa * 2.4, 0.0008)) * 0.16;
+warp_10=    return saturate(core + edge);
+warp_11=}
+warp_12=float3 tone(float L) {
+warp_13=    float x = saturate(L);
+warp_14=    float3 c = lerp(k0, k1, saturate(x / 0.28));
+warp_15=    c = lerp(c, k2, saturate((x - 0.18) / 0.40));
+warp_16=    c = lerp(c, k3, saturate((x - 0.55) / 0.38));
+warp_17=    float y = dot(c, float3(0.2126, 0.7152, 0.0722));
+warp_18=    return saturate(c + (x - y));
+warp_19=}
+warp_20=float2 aspectp(float2 u) {
+warp_21=    return (u - 0.5) * float2(texsize.x * texsize.w, 1.0);
+warp_22=}
+warp_23=float sdRound(float2 p, float2 b, float r) {
+warp_24=    float2 q = abs(p) - b + r;
+warp_25=    return length(float2(max(q.x, 0.0), max(q.y, 0.0))) + min(max(q.x, q.y), 0.0) - r;
+warp_26=}
+warp_27=float paint(float3 dark, float3 midc, float3 hi, float3 hot) {
+warp_28=    k0 = dark; k1 = midc; k2 = hi; k3 = hot;
+warp_29=    return 0.0;
+warp_30=}
+warp_31=float bandAt(float g) {
+warp_32=    float v = q1;
+warp_33=    if (g >= 1.0) v = q2;
+warp_34=    if (g >= 2.0) v = q3;
+warp_35=    if (g >= 3.0) v = q4;
+warp_36=    if (g >= 4.0) v = q5;
+warp_37=    if (g >= 5.0) v = q6;
+warp_38=    if (g >= 6.0) v = q7;
+warp_39=    if (g >= 7.0) v = q8;
+warp_40=    if (g >= 8.0) v = q9;
+warp_41=    if (g >= 9.0) v = q10;
+warp_42=    if (g >= 10.0) v = q11;
+warp_43=    if (g >= 11.0) v = q12;
+warp_44=    if (g >= 12.0) v = q13;
+warp_45=    if (g >= 13.0) v = q14;
+warp_46=    if (g >= 14.0) v = q15;
+warp_47=    if (g >= 15.0) v = q16;
+warp_48=    return v;
+warp_49=}
+warp_50=float peakAt(float g) {
+warp_51=    float v = q17;
+warp_52=    if (g >= 1.0) v = q18;
+warp_53=    if (g >= 2.0) v = q19;
+warp_54=    if (g >= 3.0) v = q20;
+warp_55=    if (g >= 4.0) v = q21;
+warp_56=    if (g >= 5.0) v = q22;
+warp_57=    if (g >= 6.0) v = q23;
+warp_58=    if (g >= 7.0) v = q24;
+warp_59=    if (g >= 8.0) v = q25;
+warp_60=    if (g >= 9.0) v = q26;
+warp_61=    if (g >= 10.0) v = q27;
+warp_62=    if (g >= 11.0) v = q28;
+warp_63=    if (g >= 12.0) v = q29;
+warp_64=    if (g >= 13.0) v = q30;
+warp_65=    if (g >= 14.0) v = q31;
+warp_66=    if (g >= 15.0) v = q32;
+warp_67=    return v;
+warp_68=}
+warp_69=shader_body {
+warp_70=    gaa = texsize.w;
+warp_71=    paint(float3(0.012, 0.013, 0.016), float3(0.24, 0.26, 0.30), float3(0.62, 0.66, 0.70), float3(0.97, 0.98, 0.96));
+warp_72=    float2 p = aspectp(uv_orig);
+warp_73=    float baseY = 0.17;
+warp_74=    float roof = saturate((p.y + 0.035) / 0.012);
+warp_75=    float best = 0.0;
+warp_76=    float inkL = 0.012;
+warp_77=    float line = fill(abs(p.y - baseY) - 0.0016) * saturate((0.80 - abs(p.x)) / 0.02);
+warp_78=    if (line > best) { best = line; inkL = 0.30; }
+warp_79=    float pitch = 0.049;
+warp_80=    float hw = 0.0155;
+warp_81=    for (int i = 0; i < 16; i++) {
+warp_82=        float b = float(i);
+warp_83=        float env = saturate(bandAt(b));
+warp_84=        float pk = saturate(max(peakAt(b), env));
+warp_85=        float h = 0.014 + 0.30 * env;
+warp_86=        float pkH = 0.014 + 0.30 * pk;
+warp_87=        for (int s = 0; s < 2; s++) {
+warp_88=            float side = (s == 0) ? -1.0 : 1.0;
+warp_89=            float cx = side * (b + 0.5) * pitch;
+warp_90=            float hh = max(h * 0.5, 0.004);
+warp_91=            float d = sdRound(p - float2(cx, baseY - hh), float2(hw, hh), min(hw * 0.85, 0.008));
+warp_92=            float along = saturate((baseY - p.y) / max(h, 0.02));
+warp_93=            float L = lerp(0.16, 0.58, along);
+warp_94=            L = lerp(L, 0.82, saturate((along - 0.68) / 0.32));
+warp_95=            float c = fill(d) * roof;
+warp_96=            if (c > best) { best = c; inkL = L; }
+warp_97=            if (pkH > h + 0.012) {
+warp_98=                float dp = sdRound(p - float2(cx, baseY - pkH), float2(hw * 0.72, 0.0042), 0.0032);
+warp_99=                float ck = fill(dp) * roof;
+warp_100=                if (ck > best) { best = ck; inkL = 0.98; }
+warp_101=            }
+warp_102=            float rh = max(h * 0.46, 0.004);
+warp_103=            float d2 = sdRound(p - float2(cx, baseY + rh), float2(hw * 0.92, rh), min(hw * 0.8, 0.007));
+warp_104=            float depth = max(p.y - baseY, 0.0);
+warp_105=            float fade = saturate(1.0 - depth / 0.24);
+warp_106=            fade = fade * fade;
+warp_107=            float alongR = saturate((p.y - baseY) / max(h, 0.02));
+warp_108=            float Lr = lerp(0.28, 0.10, alongR) * fade;
+warp_109=            float cr = fill(d2) * fade;
+warp_110=            if (cr > best) { best = cr; inkL = Lr; }
+warp_111=        }
+warp_112=    }
+warp_113=    float glow = exp(-abs(p.y - baseY) / 0.05) * saturate((0.85 - abs(p.x)) / 0.15) * (0.05 + 0.03 * saturate(q17 + q18 + q19)) + exp(-max(baseY - p.y, 0.0) / 0.16) * step(p.y, baseY) * 0.025 * saturate((0.80 - abs(p.x)) / 0.2); ret = tone(lerp(0.010 + glow, inkL, saturate(best)));
+warp_114=}

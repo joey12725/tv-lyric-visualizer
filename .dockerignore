@@ -1,0 +1,15 @@
+.git
+.venv
+.venv-align
+third_party
+out
+cache
+android
+config/local.json
+config/rooms.json
+config/tvs.json
+config/ma_token
+config/ha_token
+config/api_token
+config/mqtt_login
+config/sendspin

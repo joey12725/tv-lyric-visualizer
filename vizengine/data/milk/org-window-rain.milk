@@ -1,0 +1,219 @@
+// original: night window glass in the rain, droplets and running drops lensing out-of-focus city lights behind
+MILKDROP_PRESET_VERSION=201
+PSVERSION_WARP=2
+PSVERSION_COMP=2
+fRating=3.000000
+fGammaAdj=1.000000
+fDecay=0.000000
+fVideoEchoZoom=1.000000
+fVideoEchoAlpha=0.000000
+nVideoEchoOrientation=0
+nWaveMode=0
+bAdditiveWaves=0
+bWaveDots=0
+bWaveThick=0
+bModWaveAlphaByVolume=0
+bMaximizeWaveColor=0
+bTexWrap=0
+bDarkenCenter=0
+bRedBlueStereo=0
+bBrighten=0
+bDarken=0
+bSolarize=0
+bInvert=0
+fWaveAlpha=0.000000
+fWaveScale=1.000000
+fWaveSmoothing=0.000000
+fWaveParam=0.000000
+fModWaveAlphaStart=0.750000
+fModWaveAlphaEnd=0.950000
+fWarpAnimSpeed=1.000000
+fWarpScale=1.000000
+fZoomExponent=1.000000
+fShader=1.000000
+zoom=1.000000
+rot=0.000000
+cx=0.500000
+cy=0.500000
+dx=0.000000
+dy=0.000000
+warp=0.000000
+sx=1.000000
+sy=1.000000
+wave_r=0.600000
+wave_g=0.630000
+wave_b=0.680000
+wave_x=0.500000
+wave_y=0.500000
+ob_size=0.000000
+ob_r=0.000000
+ob_g=0.000000
+ob_b=0.000000
+ob_a=0.000000
+ib_size=0.000000
+ib_r=0.000000
+ib_g=0.000000
+ib_b=0.000000
+ib_a=0.000000
+nMotionVectorsX=0.000000
+nMotionVectorsY=0.000000
+mv_dx=0.000000
+mv_dy=0.000000
+mv_l=0.000000
+mv_r=1.000000
+mv_g=1.000000
+mv_b=1.000000
+mv_a=0.000000
+per_frame_init_1=vb = 1; vm = 1; vt = 1; havg = 1; vbeat = 0; ven = 1; rn = 0; cd = 0;
+per_frame_1=vb = if(above(bass_att, vb), vb*0.45 + bass_att*0.55, vb*0.90 + bass_att*0.10);
+per_frame_2=vm = vm*0.92 + mid_att*0.08;
+per_frame_3=vt = vt*0.90 + treb_att*0.10;
+per_frame_4=hit = (bass + treb)*0.5; hx = max(0, hit - havg - 0.10); havg = havg*0.90 + hit*0.10;
+per_frame_5=vbeat = max(vbeat*0.82, min(1, hx*0.9));
+per_frame_6=ven = ven*0.975 + (bass_att + mid_att + treb_att)*0.3333*0.025;
+per_frame_7=en = min(1, max(0, (ven - 0.72)/0.70)); gu = min(1, max(0, (vb - 0.95)/0.80));
+per_frame_8=rn = rn + (0.050 + 0.040*en + 0.030*gu + 0.22*vbeat)/max(fps, 8); cd = cd + (0.020 + 0.010*en)/max(fps, 8);
+per_frame_9=q1 = vb; q2 = vm; q3 = vt; q4 = vbeat; q5 = ven; q6 = gu; q27 = rn; q28 = cd;
+warp_1=float hash1(float n) {
+warp_2=    return frac(sin(n * 127.13) * 43758.5453);
+warp_3=}
+warp_4=shader_body {
+warp_5=    float2 u = uv_orig;
+warp_6=    float a = texsize.x * texsize.w;
+warp_7=    float2 p = (u - 0.5) * float2(a, 1.0);
+warp_8=    float mids = saturate((q2 - 0.85) / 0.6);
+warp_9=    float energy = saturate((q5 - 0.72) / 0.70);
+warp_10=    float3 col = lerp(float3(0.010, 0.012, 0.030), float3(0.040, 0.022, 0.030), smoothstep(-0.5, 0.45, p.y));
+warp_11=    col += float3(0.10, 0.045, 0.030) * exp(-(p.y - 0.30) * (p.y - 0.30) * 9.0) * (0.8 + 0.2 * sin(time * 0.05));
+warp_12=    for (int i = 0; i < 24; i++) {
+warp_13=        float fi = float(i);
+warp_14=        float h = hash1(fi * 1.7 + 2.2);
+warp_15=        float h2 = hash1(fi * 3.1 + 6.4);
+warp_16=        float h3 = hash1(fi * 5.9 + 1.3);
+warp_17=        float x = (h - 0.5) * a * 1.08 + 0.03 * sin(time * 0.041 + fi);
+warp_18=        float y = lerp(-0.20, 0.42, h2) + 0.02 * sin(time * 0.033 + fi * 1.7);
+warp_19=        float r = lerp(0.030, 0.085, h3 * h3);
+warp_20=        float2 d = p - float2(x, y);
+warp_21=        float L = length(d);
+warp_22=        float disc = (1.0 - smoothstep(r * 0.80, r, L)) * 0.75 + exp(-L * L / (r * r * 1.6)) * 0.35;
+warp_23=        float cool = step(0.80, h3);
+warp_24=        float rose = step(0.70, h) * (1.0 - cool);
+warp_25=        float3 lc = lerp(lerp(float3(1.00, 0.62, 0.24), float3(0.98, 0.38, 0.30), rose), float3(0.45, 0.68, 1.00), cool);
+warp_26=        float amp = lerp(0.42, 0.22, h3) * (0.82 + 0.18 * sin(time * (0.30 + 0.50 * h) + fi * 1.3));
+warp_27=        col += lc * disc * amp * (0.85 + 0.30 * mids);
+warp_28=    }
+warp_29=    for (int j = 0; j < 6; j++) {
+warp_30=        float fj = float(j);
+warp_31=        float h = hash1(fj * 9.1 + 0.4);
+warp_32=        float dir = sign(h - 0.5);
+warp_33=        float x = (frac(h * 3.7 + dir * time * (0.012 + 0.010 * hash1(fj + 3.3))) - 0.5) * a * 1.3;
+warp_34=        float y = 0.27 + 0.03 * hash1(fj * 2.3 + 1.1);
+warp_35=        float r = 0.016 + 0.010 * h;
+warp_36=        float2 d = p - float2(x, y);
+warp_37=        float m = exp(-dot(d, d) / (r * r));
+warp_38=        col += lerp(float3(1.0, 0.85, 0.65), float3(1.0, 0.22, 0.15), step(0.0, dir)) * m * 0.55;
+warp_39=    }
+warp_40=    float2 vg = (u - 0.5) * float2(1.0, 1.2);
+warp_41=    col *= 1.0 - 0.55 * dot(vg, vg);
+warp_42=    ret = saturate(col);
+warp_43=}
+comp_1=float hash21(float2 v) {
+comp_2=    return frac(sin(dot(v, float2(127.1, 311.7))) * 43758.5453);
+comp_3=}
+comp_4=float3 lensAt(float2 uv0, float2 q, float r, float a) {
+comp_5=    float d2 = saturate(dot(q, q));
+comp_6=    float z = sqrt(1.0 - d2);
+comp_7=    float2 off = -q * r * (1.6 + 2.2 * (1.0 - z));
+comp_8=    float3 c = tex2D(sampler_main, uv0 + off / float2(a, 1.0)).xyz;
+comp_9=    c = c * 1.55 + 0.035;
+comp_10=    c += float3(0.10, 0.11, 0.13) * smoothstep(0.78, 0.97, sqrt(d2)) * smoothstep(1.0, 0.97, sqrt(d2));
+comp_11=    c *= lerp(1.0, 0.35, smoothstep(0.60, 1.0, sqrt(d2)) * smoothstep(-0.6, 0.6, -q.y + 0.1));
+comp_12=    c += float3(0.30, 0.26, 0.22) * smoothstep(0.70, 0.98, sqrt(d2)) * smoothstep(0.2, 0.9, q.y) * 0.35;
+comp_13=    float2 sp = q - float2(-0.30, -0.42);
+comp_14=    c += float3(0.95, 0.95, 1.0) * exp(-dot(sp, sp) * 30.0) * 0.75 * smoothstep(0.003, 0.014, r);
+comp_15=    return c;
+comp_16=}
+comp_17=shader_body {
+comp_18=    float a = texsize.x * texsize.w;
+comp_19=    float2 p = (uv - 0.5) * float2(a, 1.0);
+comp_20=    float beat = saturate(q4);
+comp_21=    float3 raw = tex2D(sampler_main, uv).xyz;
+comp_22=    float wet = 0.0;
+comp_23=    float sheen = 0.0;
+comp_24=    float inDrop = 0.0;
+comp_25=    float2 dq = float2(0.0, 0.0);
+comp_26=    float dr = 0.01;
+comp_27=    float N = 15.0;
+comp_28=    float colx = (p.x / a + 0.5) * N;
+comp_29=    for (int c = 0; c < 2; c++) {
+comp_30=        float ci = floor(colx) + float(c) - 0.5 + step(0.5, frac(colx)) * 1.0 - 0.5;
+comp_31=        ci = floor(colx - 0.5) + float(c);
+comp_32=        float h = hash21(float2(ci, 1.7));
+comp_33=        float h2 = hash21(float2(ci, 4.3));
+comp_34=        float rate = 0.55 + 0.75 * h2;
+comp_35=        float ph = q27 * rate + h * 7.0;
+comp_36=        float cyc = floor(ph);
+comp_37=        float tt = ph - cyc;
+comp_38=        float hs = hash21(float2(ci, cyc + 9.1));
+comp_39=        float live = step(0.30, hs);
+comp_40=        float y0 = -0.62 + 0.30 * hash21(float2(ci, cyc + 2.2));
+comp_41=        float yd = y0 + (tt + 0.035 * sin(tt * 23.0 + hs * 6.0)) * 1.35;
+comp_42=        float x0 = ((ci + 0.5 + 0.35 * (hs - 0.5)) / N - 0.5) * a;
+comp_43=        float xd = x0 + 0.007 * sin(yd * 12.0 + hs * 9.0) + 0.003 * sin(yd * 29.0 + h * 5.0);
+comp_44=        float xt = x0 + 0.007 * sin(p.y * 12.0 + hs * 9.0) + 0.003 * sin(p.y * 29.0 + h * 5.0);
+comp_45=        float rr = (0.022 + 0.016 * hs) * live;
+comp_46=        float2 d = (p - float2(xd, yd)) / max(rr, 0.001);
+comp_47=        d.y = d.y * (1.0 + 0.25 * step(0.0, -d.y));
+comp_48=        float inD = step(dot(d, d), 1.0) * live;
+comp_49=        if (inD > 0.5) {
+comp_50=            inDrop = 1.0;
+comp_51=            dq = d;
+comp_52=            dr = rr;
+comp_53=        }
+comp_54=        float behind = smoothstep(y0, y0 + 0.05, p.y) * step(p.y, yd) * live;
+comp_55=        float fade = saturate(1.0 - (yd - p.y) / 0.55);
+comp_56=        float tm = exp(-pow((p.x - xt) / (rr * 0.55 + 0.001), 2.0));
+comp_57=        wet = max(wet, tm * behind * fade);
+comp_58=        sheen = max(sheen, tm * (1.0 - tm) * 4.0 * behind * fade);
+comp_59=        float seg = 0.045;
+comp_60=        float k = floor((p.y - y0) / seg);
+comp_61=        float by = y0 + (k + 0.5) * seg + 0.012 * (hash21(float2(ci, k + cyc * 3.1)) - 0.5);
+comp_62=        float bOk = behind * step(0.35, hash21(float2(ci + 0.5, k + cyc * 7.7))) * step(by, yd - 0.04);
+comp_63=        float br = (0.0035 + 0.004 * hash21(float2(ci, k + 2.0))) * bOk * (0.6 + 0.4 * fade);
+comp_64=        float2 bd = (p - float2(xt, by)) / max(br, 0.0004);
+comp_65=        if (bOk > 0.5 && dot(bd, bd) < 1.0 && inDrop < 0.5) {
+comp_66=            inDrop = 1.0;
+comp_67=            dq = bd;
+comp_68=            dr = br;
+comp_69=        }
+comp_70=    }
+comp_71=    for (int l = 0; l < 2; l++) {
+comp_72=        float S = lerp(22.0, 40.0, float(l));
+comp_73=        float2 g = p * S + float2(float(l) * 17.3, 0.0);
+comp_74=        float2 gc = floor(g);
+comp_75=        float2 gf = g - gc;
+comp_76=        float h = hash21(gc + float(l) * 31.0);
+comp_77=        float h2 = hash21(gc + float2(5.1, 2.7));
+comp_78=        float h3 = hash21(gc + float2(8.3, 1.9));
+comp_79=        float cyc = q28 * (0.3 + 0.5 * h3) + h2 * 5.0;
+comp_80=        float age = frac(cyc);
+comp_81=        float dens = tex2D(sampler_noise_hq, p * 0.35 + float2(0.3, 0.1)).x;
+comp_82=        float on = step(lerp(0.70, 0.66, float(l)) + 1.2 * (0.5 - dens), h) * smoothstep(0.0, 0.12, age) * (1.0 - smoothstep(0.80, 1.0, age)) * (1.0 - saturate(wet * 3.0));
+comp_83=        float r = (0.16 + 0.20 * h2) * on;
+comp_84=        float2 cc = float2(0.5, 0.5) + (float2(h2, h3) - 0.5) * (0.92 - 2.0 * r);
+comp_85=        float2 dd = (gf - cc) / max(r, 0.001);
+comp_86=        if (on > 0.05 && dot(dd, dd) < 1.0 && inDrop < 0.5) {
+comp_87=            inDrop = 1.0;
+comp_88=            dq = dd;
+comp_89=            dr = r / S;
+comp_90=        }
+comp_91=    }
+comp_92=    float mist = 0.70 + 0.10 * sin(p.x * 2.1 + p.y * 1.3 + time * 0.04);
+comp_93=    float3 fog = raw * 0.55 + float3(0.030, 0.032, 0.040) + dot(raw, float3(0.3, 0.4, 0.3)) * 0.08;
+comp_94=    float3 col = lerp(raw * 1.08, fog, mist * (1.0 - saturate(wet * 1.3)));
+comp_95=    col += float3(0.10, 0.10, 0.12) * sheen * 0.35;
+comp_96=    if (inDrop > 0.5) {
+comp_97=        col = lensAt(uv, dq, dr, a) * (1.0 + 0.25 * beat);
+comp_98=    }
+comp_99=    ret = saturate(col);
+comp_100=}

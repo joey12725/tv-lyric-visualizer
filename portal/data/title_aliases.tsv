@@ -1,0 +1,11 @@
+# Hand-curated title expansions for theme emphasis.
+# title_key <TAB> expansion terms <TAB> # note
+#
+# title_key is the ConceptNet-style key of the sung title (accents folded, "&" dropped,
+# apostrophes removed, gaps as "_"): "S&M" is s_m, "Rock & Roll" is rock_roll.
+# expansion terms are space-separated concept keys added as extra title seeds.
+# Only titles the tables miss, and only from the tune split or from general knowledge.
+# Never add a key that is a holdout title. portal/tests/test_semantics.py checks that.
+#
+# The tables already resolve abbreviations such as s_m, so this file
+# starts empty of entries. Add a line only when a tune title has no vector and no edge.

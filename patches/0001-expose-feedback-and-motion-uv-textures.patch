@@ -1,0 +1,189 @@
+diff --git i/src/api/include/projectM-4/render_opengl.h w/src/api/include/projectM-4/render_opengl.h
+index 844b7098c..97d967a59 100644
+--- i/src/api/include/projectM-4/render_opengl.h
++++ w/src/api/include/projectM-4/render_opengl.h
+@@ -72,6 +72,33 @@ PROJECTM_EXPORT void projectm_opengl_render_frame_fbo(projectm_handle instance,
+  */
+ PROJECTM_EXPORT void projectm_opengl_burn_texture(projectm_handle instance, uint32_t texture, int left, int top, int width, int height);
+ 
++/**
++ * @brief Returns the OpenGL texture name of the active preset's feedback ("main") image.
++ *
++ * This is the pre-composite image the next frame is warped from, i.e. the image
++ * projectm_opengl_burn_texture() draws onto. Two textures are swapped every frame, so query the
++ * name again after each rendered frame. The texture is owned by projectM: sample it, do not
++ * delete or reallocate it. Local addition, not part of upstream projectM.
++ *
++ * @param instance The projectM instance handle.
++ * @return The texture name, or 0 if no frame was rendered yet or the preset type has none.
++ */
++PROJECTM_EXPORT uint32_t projectm_opengl_get_feedback_texture(projectm_handle instance);
++
++/**
++ * @brief Returns the OpenGL texture name of the active preset's warp u/v map.
++ *
++ * A two-channel texture of viewport size (GL_RG16F, or GL_RGB10_A2 without float targets). Each
++ * texel holds the u/v coordinates at which the warp mesh sampled the previous frame while drawing
++ * the last frame, so (texel position - stored u/v) is the per-frame motion of the image at that
++ * point. Only mesh motion is recorded; displacement done inside a preset's warp shader code is
++ * not. Local addition, not part of upstream projectM.
++ *
++ * @param instance The projectM instance handle.
++ * @return The texture name, or 0 if not available.
++ */
++PROJECTM_EXPORT uint32_t projectm_opengl_get_motion_uv_texture(projectm_handle instance);
++
+ #ifdef __cplusplus
+ } // extern "C"
+ #endif
+diff --git i/src/libprojectM/MilkdropPreset/MilkdropPreset.cpp w/src/libprojectM/MilkdropPreset/MilkdropPreset.cpp
+index 99f4f720f..736f66118 100755
+--- i/src/libprojectM/MilkdropPreset/MilkdropPreset.cpp
++++ w/src/libprojectM/MilkdropPreset/MilkdropPreset.cpp
+@@ -247,6 +247,26 @@ void MilkdropPreset::BindFramebuffer()
+     }
+ }
+ 
++auto MilkdropPreset::FeedbackTextureId() const -> uint32_t
++{
++    if (m_framebuffer.Width() <= 0 || m_framebuffer.Height() <= 0)
++    {
++        return 0;
++    }
++    const auto texture = m_framebuffer.GetColorAttachmentTexture(m_previousFrameBuffer, 0);
++    return texture ? static_cast<uint32_t>(texture->TextureID()) : 0;
++}
++
++auto MilkdropPreset::MotionUVTextureId() const -> uint32_t
++{
++    if (!m_motionVectorUVMap)
++    {
++        return 0;
++    }
++    const auto texture = m_motionVectorUVMap->Texture();
++    return texture ? static_cast<uint32_t>(texture->TextureID()) : 0;
++}
++
+ void MilkdropPreset::PerFrameUpdate()
+ {
+     m_perFrameContext.LoadStateVariables(m_state);
+diff --git i/src/libprojectM/MilkdropPreset/MilkdropPreset.hpp w/src/libprojectM/MilkdropPreset/MilkdropPreset.hpp
+index 4132f2031..10718facf 100644
+--- i/src/libprojectM/MilkdropPreset/MilkdropPreset.hpp
++++ w/src/libprojectM/MilkdropPreset/MilkdropPreset.hpp
+@@ -86,6 +86,10 @@ public:
+ 
+     void BindFramebuffer() override;
+ 
++    auto FeedbackTextureId() const -> uint32_t override;
++
++    auto MotionUVTextureId() const -> uint32_t override;
++
+ private:
+     void PerFrameUpdate();
+ 
+diff --git i/src/libprojectM/Preset.hpp w/src/libprojectM/Preset.hpp
+index c96b1bf7f..fd0422e41 100644
+--- i/src/libprojectM/Preset.hpp
++++ w/src/libprojectM/Preset.hpp
+@@ -5,6 +5,7 @@
+ #include <Renderer/RenderContext.hpp>
+ #include <Renderer/Texture.hpp>
+ 
++#include <cstdint>
+ #include <memory>
+ #include <string>
+ 
+@@ -60,6 +61,27 @@ public:
+      */
+     virtual void BindFramebuffer() = 0;
+ 
++    /**
++     * @brief Returns the OpenGL name of the texture holding the feedback ("main") image.
++     * This is the pre-composite image which is warped to create the next frame, the same image
++     * BindFramebuffer() draws to. The name changes from frame to frame (two textures are swapped).
++     * @return The texture name, or 0 if not supported or not yet created.
++     */
++    virtual auto FeedbackTextureId() const -> uint32_t
++    {
++        return 0;
++    }
++
++    /**
++     * @brief Returns the OpenGL name of the warp mesh u/v map texture of the last frame.
++     * Each texel stores the u/v coordinates the warp mesh sampled the previous image at.
++     * @return The texture name, or 0 if not supported or not yet created.
++     */
++    virtual auto MotionUVTextureId() const -> uint32_t
++    {
++        return 0;
++    }
++
+     inline void SetFilename(const std::string& filename)
+     {
+         m_filename = filename;
+diff --git i/src/libprojectM/ProjectM.cpp w/src/libprojectM/ProjectM.cpp
+index 12531ab91..19f30dbb7 100644
+--- i/src/libprojectM/ProjectM.cpp
++++ w/src/libprojectM/ProjectM.cpp
+@@ -424,6 +424,16 @@ void ProjectM::BurnInTexture(uint32_t openGlTextureId, int left, int top, int wi
+     Renderer::Framebuffer::Unbind();
+ }
+ 
++auto ProjectM::FeedbackTextureId() const -> uint32_t
++{
++    return m_activePreset ? m_activePreset->FeedbackTextureId() : 0;
++}
++
++auto ProjectM::MotionUVTextureId() const -> uint32_t
++{
++    return m_activePreset ? m_activePreset->MotionUVTextureId() : 0;
++}
++
+ void ProjectM::SetPresetLocked(bool locked)
+ {
+     // ToDo: Add a preset switch timer separate from the display timer and reset to 0 when
+diff --git i/src/libprojectM/ProjectM.hpp w/src/libprojectM/ProjectM.hpp
+index c142b39b1..acf6a41cd 100644
+--- i/src/libprojectM/ProjectM.hpp
++++ w/src/libprojectM/ProjectM.hpp
+@@ -297,6 +297,16 @@ public:
+      */
+     void BurnInTexture(uint32_t openGlTextureId, int left, int top, int width, int height);
+ 
++    /**
++     * @brief Returns the GL texture name of the active preset's feedback ("main") image, or 0.
++     */
++    auto FeedbackTextureId() const -> uint32_t;
++
++    /**
++     * @brief Returns the GL texture name of the active preset's warp u/v map, or 0.
++     */
++    auto MotionUVTextureId() const -> uint32_t;
++
+ private:
+     void Initialize();
+ 
+diff --git i/src/libprojectM/ProjectMCWrapper.cpp w/src/libprojectM/ProjectMCWrapper.cpp
+index 6783f5570..7f1ca528e 100644
+--- i/src/libprojectM/ProjectMCWrapper.cpp
++++ w/src/libprojectM/ProjectMCWrapper.cpp
+@@ -254,6 +254,18 @@ void projectm_opengl_burn_texture(projectm_handle instance, uint32_t texture, in
+     projectMInstance->BurnInTexture(texture, left, top, width, height);
+ }
+ 
++uint32_t projectm_opengl_get_feedback_texture(projectm_handle instance)
++{
++    auto projectMInstance = handle_to_instance(instance);
++    return projectMInstance->FeedbackTextureId();
++}
++
++uint32_t projectm_opengl_get_motion_uv_texture(projectm_handle instance)
++{
++    auto projectMInstance = handle_to_instance(instance);
++    return projectMInstance->MotionUVTextureId();
++}
++
+ void projectm_set_frame_time(projectm_handle instance, double seconds_since_first_frame)
+ {
+     auto projectMInstance = handle_to_instance(instance);

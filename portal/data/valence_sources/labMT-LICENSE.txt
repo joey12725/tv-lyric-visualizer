@@ -1,0 +1,20 @@
+labMT 1.0 (language assessment by Mechanical Turk 1.0)
+
+Peter Sheridan Dodds, Kameron Decker Harris, Isabel M. Kloumann, Catherine A. Bliss,
+and Christopher M. Danforth. Temporal Patterns of Happiness and Information in a
+Global Social Network: Hedonometrics and Twitter. PLoS ONE 6(12): e26752, 2011.
+https://doi.org/10.1371/journal.pone.0026752
+
+The word list is Data Set S1 of that article (tab-separated; the file's own first
+line spells the name "labMIT"). The article's copyright statement:
+
+  Copyright: © 2011 Dodds et al. This is an open-access article distributed under
+  the terms of the Creative Commons Attribution License, which permits unrestricted
+  use, distribution, and reproduction in any medium, provided the original author
+  and source are credited.
+
+https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0026752
+
+This copy is the supplementary file fetched from that page. It is not taken from
+the labMT-simple package, whose README adds a non-commercial share-alike term the
+article itself does not.

@@ -1,0 +1,216 @@
+// original geometric preset for this project
+MILKDROP_PRESET_VERSION=201
+PSVERSION_WARP=2
+PSVERSION_COMP=2
+fRating=3.000000
+fGammaAdj=1.000000
+fDecay=0.000000
+fVideoEchoZoom=1.000000
+fVideoEchoAlpha=0.000000
+nVideoEchoOrientation=0
+nWaveMode=0
+bAdditiveWaves=0
+bWaveDots=0
+bWaveThick=0
+bModWaveAlphaByVolume=0
+bMaximizeWaveColor=0
+bTexWrap=0
+bDarkenCenter=0
+bRedBlueStereo=0
+bBrighten=0
+bDarken=0
+bSolarize=0
+bInvert=0
+fWaveAlpha=0.000000
+fWaveScale=1.000000
+fWaveSmoothing=0.000000
+fWaveParam=0.000000
+fModWaveAlphaStart=0.750000
+fModWaveAlphaEnd=0.950000
+fWarpAnimSpeed=1.000000
+fWarpScale=1.000000
+fZoomExponent=1.000000
+fShader=1.000000
+zoom=1.000000
+rot=0.000000
+cx=0.500000
+cy=0.500000
+dx=0.000000
+dy=0.000000
+warp=0.000000
+sx=1.000000
+sy=1.000000
+wave_r=0.600000
+wave_g=0.630000
+wave_b=0.680000
+wave_x=0.500000
+wave_y=0.500000
+ob_size=0.000000
+ob_r=0.000000
+ob_g=0.000000
+ob_b=0.000000
+ob_a=0.000000
+ib_size=0.000000
+ib_r=0.000000
+ib_g=0.000000
+ib_b=0.000000
+ib_a=0.000000
+nMotionVectorsX=0.000000
+nMotionVectorsY=0.000000
+mv_dx=0.000000
+mv_dy=0.000000
+mv_l=0.000000
+mv_r=1.000000
+mv_g=1.000000
+mv_b=1.000000
+mv_a=0.000000
+per_frame_init_1=vb = 1; vm = 1; vt = 1; havg = 1; vbeat = 0; ven = 1; ea = 0; eb = 0; p6 = 0; s6 = 0.35; d6 = 0; gp = 0;
+per_frame_1=vb = if(above(bass, vb), vb*0.45 + bass*0.55, vb*0.82 + bass*0.18);
+per_frame_2=vm = if(above(mid, vm), vm*0.45 + mid*0.55, vm*0.82 + mid*0.18);
+per_frame_3=vt = if(above(treb, vt), vt*0.45 + treb*0.55, vt*0.82 + treb*0.18);
+per_frame_4=hit = (bass + treb)*0.5; hx = max(0, hit - havg - 0.10); havg = havg*0.90 + hit*0.10;
+per_frame_5=vbeat = max(vbeat*0.82, min(1, hx*0.9));
+per_frame_6=ven = ven*0.975 + (bass_att + mid_att + treb_att)*0.3333*0.025;
+per_frame_7=ea = ea + min(1, max(0, (ven - 0.25)/1.2))/max(fps, 8); eb = eb + min(1, max(0, (vb - 0.70)/0.55))/max(fps, 8);
+per_frame_8=q1 = vb; q2 = vm; q3 = vt; q4 = vbeat; q5 = ven; q7 = havg; q8 = hx; q30 = ea; q31 = eb;
+per_frame_9=gu = (time + 9)/280 - int((time + 9)/280); gs = gu*4; gk = int(gs); gl = gs - gk;
+per_frame_10=gm = min(1, max(0, (gl - 0.93)/0.07)); gm = gm*gm*(3 - 2*gm); gn = if(above(gk, 2.5), 0, gk + 1);
+per_frame_11=g0 = if(above(gk, 2.5), 0.13, if(above(gk, 1.5), 0.04, if(above(gk, 0.5), 0.11, 0.05)));
+per_frame_12=g1 = if(above(gn, 2.5), 0.13, if(above(gn, 1.5), 0.04, if(above(gn, 0.5), 0.11, 0.05)));
+per_frame_13=gp = gp + (g0 + (g1 - g0)*gm)*(0.85 + 0.25*min(1, max(0, (ven - 0.25)/1.2)))/max(fps, 8); q29 = gp;
+per_frame_14=p6 = p6 + 0.006 + 0.035 * min(1, vbeat); q6 = p6;
+warp_1=float gaa;
+warp_2=float3 k0;
+warp_3=float3 k1;
+warp_4=float3 k2;
+warp_5=float3 k3;
+warp_6=float pxcov(float d, float px) {
+warp_7=    float hw = gaa * px * 0.5;
+warp_8=    float core = saturate((hw - d) / max(gaa * 0.75, 0.000001));
+warp_9=    float halo = exp(-max(d - hw, 0.0) / max(gaa * (px * 1.05 + 4.2), 0.000001));
+warp_10=    return saturate(core + halo * 0.40);
+warp_11=}
+warp_12=float3 tone(float L) {
+warp_13=    float x = saturate(L);
+warp_14=    float3 c = lerp(k0, k1, saturate(x / 0.30));
+warp_15=    c = lerp(c, k2, saturate((x - 0.20) / 0.42));
+warp_16=    c = lerp(c, k3, saturate((x - 0.58) / 0.36));
+warp_17=    float y = dot(c, float3(0.2126, 0.7152, 0.0722));
+warp_18=    return saturate(c + (x - y));
+warp_19=}
+warp_20=float2 aspectp(float2 u) {
+warp_21=    return (u - 0.5) * float2(texsize.x * texsize.w, 1.0);
+warp_22=}
+warp_23=float segd(float2 p, float2 a, float2 b) {
+warp_24=    float2 pa = p - a;
+warp_25=    float2 ba = b - a;
+warp_26=    float h = saturate(dot(pa, ba) / max(dot(ba, ba), 0.000001));
+warp_27=    return length(pa - ba * h);
+warp_28=}
+warp_29=float polyEdge(float2 p, float R, float n, float rot) {
+warp_30=    float a = atan2(p.y, p.x) + rot;
+warp_31=    float sector = 6.2831853 / n;
+warp_32=    float m = a - sector * floor(a / sector);
+warp_33=    float hh = sector * 0.5;
+warp_34=    float cs = max(cos(m - hh), 0.15);
+warp_35=    return abs(length(p) * cs - R * cos(hh));
+warp_36=}
+warp_37=float hash1(float n) {
+warp_38=    return frac(sin(n * 127.13) * 43758.5453);
+warp_39=}
+warp_40=float beatv() { return saturate(q4); }
+warp_41=float bassv() { return saturate((q1 - 0.70) / 0.55); }
+warp_42=float trebv() { return saturate((q3 - 0.70) / 0.55); }
+warp_43=float energyv() { return saturate((q5 - 0.25) / 1.20); }
+warp_44=float paint(float3 dark, float3 midc, float3 hi, float3 hot) {
+warp_45=    k0 = dark; k1 = midc; k2 = hi; k3 = hot;
+warp_46=    return 0.0;
+warp_47=}
+warp_48=float3 evoAt(float t, float period, float nstages) {
+warp_49=    float u = frac(t / period);
+warp_50=    float s = u * nstages;
+warp_51=    float stage = floor(s);
+warp_52=    float local = s - stage;
+warp_53=    float m = saturate((local - 0.84) / 0.16);
+warp_54=    m = m * m * (3.0 - 2.0 * m);
+warp_55=    float nxt = stage + 1.0;
+warp_56=    if (nxt > nstages - 0.5) nxt = 0.0;
+warp_57=    return float3(stage, nxt, m);
+warp_58=}
+warp_59=float sunN(float k) {
+warp_60=    float n = 20.0;
+warp_61=    if (k > 0.5) n = 6.0;
+warp_62=    if (k > 1.5) n = 3.0;
+warp_63=    if (k > 2.5) n = 8.0;
+warp_64=    return n;
+warp_65=}
+warp_66=float stage4(float k, float a, float b, float c, float d) {
+warp_67=    float n = a;
+warp_68=    if (k > 0.5) n = b;
+warp_69=    if (k > 1.5) n = c;
+warp_70=    if (k > 2.5) n = d;
+warp_71=    return n;
+warp_72=}
+warp_73=shader_body {
+warp_74=    gaa = texsize.w;
+warp_75=    float drift = 0.5 + 0.5 * sin(time * 0.046);
+warp_76=    paint(lerp(float3(0.022, 0.012, 0.008), float3(0.028, 0.014, 0.010), drift), lerp(float3(0.42, 0.24, 0.10), float3(0.48, 0.28, 0.12), drift), lerp(float3(0.82, 0.58, 0.30), float3(0.76, 0.64, 0.36), drift), float3(0.96, 0.92, 0.82));
+warp_77=    float2 p = aspectp(uv_orig);
+warp_78=    float3 ev = evoAt(time + 17.0, 248.0, 4.0);
+warp_79=    float hy = lerp(stage4(ev.x, 0.62, 0.48, 0.70, 0.55), stage4(ev.y, 0.62, 0.48, 0.70, 0.55), ev.z);
+warp_80=    float dens = lerp(stage4(ev.x, 0.60, 1.20, 0.45, 0.95), stage4(ev.y, 0.60, 1.20, 0.45, 0.95), ev.z);
+warp_81=    float speed = lerp(stage4(ev.x, 0.05, 0.11, 0.04, 0.13), stage4(ev.y, 0.05, 0.11, 0.04, 0.13), ev.z);
+warp_82=    float cam = lerp(stage4(ev.x, 0.30, 0.18, 0.38, 0.22), stage4(ev.y, 0.30, 0.18, 0.38, 0.22), ev.z);
+warp_83=    speed = speed * (0.85 + 0.25 * energyv());
+warp_84=    float yb = uv_orig.y - hy;
+warp_85=    float L = 0.0;
+warp_86=    if (yb <= 0.0) {
+warp_87=        float up = hy - uv_orig.y;
+warp_88=        L = 0.024 + 0.032 * saturate(1.0 - up * 1.3);
+warp_89=        float sunAlt = sin(3.1415926 * frac(time / 100.0));
+warp_90=        float sunx = 0.16 + 0.66 * frac(time / 120.0);
+warp_91=        float suny = hy - 0.028 - 0.32 * sunAlt;
+warp_92=        float2 sun = aspectp(float2(sunx, suny));
+warp_93=        float3 sev = evoAt(time + 18.0, 300.0, 4.0);
+warp_94=        float sn = lerp(sunN(sev.x), sunN(sev.y), sev.z);
+warp_95=        float spin = time * 0.04;
+warp_96=        for (int i = 0; i < 4; i++) {
+warp_97=            float fi = float(i);
+warp_98=            float R = 0.024 + fi * 0.028;
+warp_99=            float lum = lerp(0.80, 0.34, fi / 3.0);
+warp_100=            float d = polyEdge(p - sun, R, sn, spin + fi * 0.25);
+warp_101=            L = max(L, pxcov(d, 2.5) * lum);
+warp_102=        } float sdd = length(p - sun) - 0.105; float sfill = saturate(-sdd / max(gaa * 1.5, 0.000001)); float sty = saturate((p.y - sun.y) / 0.105); float sgap = (p.y > sun.y) ? step(frac((p.y - sun.y) * 36.0), 0.10 + 0.55 * sty) : 0.0; L = max(L, sfill * (1.0 - sgap) * lerp(0.58, 0.36, saturate((p.y - sun.y + 0.105) / 0.21)));
+warp_103=        float skyf = 2.6 + 0.5 * sin(time * 0.04);
+warp_104=        float band = abs(frac(up * skyf - time * 0.025) - 0.5) / skyf;
+warp_105=        L = max(L, pxcov(band, 2.2) * 0.26 * saturate(up * 2.2));
+warp_106=        float ridgef = 1.5 + 0.35 * sin(time * 0.033);
+warp_107=        float ridge = abs(frac(up * ridgef + time * 0.018) - 0.5) / ridgef;
+warp_108=        L = max(L, pxcov(ridge, 2.6) * 0.18 * saturate(up * 1.6));
+warp_109=        float2 cell = floor(uv_orig * float2(18.0, 11.0));
+warp_110=        float hs = hash1(cell.x * 17.1 + cell.y * 9.3 + 2.0);
+warp_111=        float2 sc = (cell + float2(0.5, 0.5)) / float2(18.0, 11.0);
+warp_112=        if (hs > 0.90 && sc.y < hy - 0.03) {
+warp_113=            float tw = 0.60 + 0.40 * sin(time * 0.35 + cell.x);
+warp_114=            L = max(L, pxcov(length(p - aspectp(sc)), 1.8) * tw * lerp(0.28, 0.70, hs));
+warp_115=        } float mx = uv_orig.x * (texsize.x * texsize.w) + time * 0.006; float m2 = 0.17 * pow(abs(frac(mx * 0.62 + 0.31) - 0.5) * 2.0, 1.6) + 0.045 * abs(frac(mx * 1.9 + 0.17) - 0.5) * 2.0 + 0.012 * abs(frac(mx * 5.3 + 0.4) - 0.5) * 2.0; float m1 = 0.10 * pow(abs(frac(mx * 1.05 + 0.73) - 0.5) * 2.0, 1.5) + 0.032 * abs(frac(mx * 2.7 + 0.29) - 0.5) * 2.0 + 0.010 * abs(frac(mx * 7.1) - 0.5) * 2.0; if (up < m2) { L = 0.030 + 0.020 * saturate(1.0 - up / max(m2, 0.001)); } L = max(L, pxcov(abs(up - m2), 1.5) * 0.22); if (up < m1) { L = 0.024 + 0.10 * pxcov(abs(frac(mx * 9.0 + up * 4.0) - 0.5) / 9.0 / (texsize.x * texsize.w), 1.0) * saturate(1.0 - up / max(m1, 0.001)) * 0.0; } L = max(L, pxcov(abs(up - m1), 2.0) * 0.50); L = max(L, 0.085 * exp(-up * 16.0) * (0.85 + 0.30 * bassv()));
+warp_116=        L = max(L, pxcov(abs(yb), 1.45) * 0.36);
+warp_117=    } else {
+warp_118=        float z = cam / max(yb, 0.003);
+warp_119=        float x = (uv_orig.x - 0.70) * (texsize.x * texsize.w) * z * 2.5 * dens;
+warp_120=        float gz = z * 0.55 * dens + q29 + 0.04 * beatv();
+warp_121=        float gx = abs(frac(x) - 0.5);
+warp_122=        float gy = abs(frac(gz) - 0.5);
+warp_123=        float worldw = z * gaa * 26.0;
+warp_124=        float lx = saturate((worldw - gx) / max(worldw * 0.55, 0.0001));
+warp_125=        float ly = saturate((worldw * 0.65 - gy) / max(worldw * 0.42, 0.0001));
+warp_126=        float fade = saturate(yb * 11.0) * saturate((7.5 - z) / 3.2);
+warp_127=        float near = saturate(yb * 1.9);
+warp_128=        float wave = exp(-abs(frac(gz * 0.22 - q6) - 0.45) * 1.35);
+warp_129=        float line = max(lx, ly) * fade;
+warp_130=        float lum = line * lerp(0.22, 0.66, near) * (0.78 + 0.48 * wave) * (1.0 + 0.18 * beatv());
+warp_131=        L = 0.022 + lum;
+warp_132=        L = max(L, pxcov(abs(yb), 1.45) * 0.36);
+warp_133=    }
+warp_134=    ret = tone(min(L, 1.0));
+warp_135=}

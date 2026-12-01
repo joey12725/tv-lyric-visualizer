@@ -1,0 +1,144 @@
+// original: deep-space nebula, domain-warped gas lgt by a wandering hot core, dust lanes, stars
+MILKDROP_PRESET_VERSION=201
+PSVERSION_WARP=2
+PSVERSION_COMP=2
+fRating=3.000000
+fGammaAdj=1.000000
+fDecay=0.000000
+fVideoEchoZoom=1.000000
+fVideoEchoAlpha=0.000000
+nVideoEchoOrientation=0
+nWaveMode=0
+bAdditiveWaves=0
+bWaveDots=0
+bWaveThick=0
+bModWaveAlphaByVolume=0
+bMaximizeWaveColor=0
+bTexWrap=0
+bDarkenCenter=0
+bRedBlueStereo=0
+bBrighten=0
+bDarken=0
+bSolarize=0
+bInvert=0
+fWaveAlpha=0.000000
+fWaveScale=1.000000
+fWaveSmoothing=0.000000
+fWaveParam=0.000000
+fModWaveAlphaStart=0.750000
+fModWaveAlphaEnd=0.950000
+fWarpAnimSpeed=1.000000
+fWarpScale=1.000000
+fZoomExponent=1.000000
+fShader=1.000000
+zoom=1.000000
+rot=0.000000
+cx=0.500000
+cy=0.500000
+dx=0.000000
+dy=0.000000
+warp=0.000000
+sx=1.000000
+sy=1.000000
+wave_r=0.600000
+wave_g=0.630000
+wave_b=0.680000
+wave_x=0.500000
+wave_y=0.500000
+ob_size=0.000000
+ob_r=0.000000
+ob_g=0.000000
+ob_b=0.000000
+ob_a=0.000000
+ib_size=0.000000
+ib_r=0.000000
+ib_g=0.000000
+ib_b=0.000000
+ib_a=0.000000
+nMotionVectorsX=0.000000
+nMotionVectorsY=0.000000
+mv_dx=0.000000
+mv_dy=0.000000
+mv_l=0.000000
+mv_r=1.000000
+mv_g=1.000000
+mv_b=1.000000
+mv_a=0.000000
+per_frame_init_1=vb = 1; vt = 1; havg = 1; vbeat = 0; ven = 1; ea = 0; wage = 10; wamp = 0;
+per_frame_1=vb = if(above(bass_att, vb), vb*0.45 + bass_att*0.55, vb*0.90 + bass_att*0.10);
+per_frame_2=vt = vt*0.80 + treb_att*0.20;
+per_frame_3=hit = (bass + treb)*0.5; hx = max(0, hit - havg - 0.10); havg = havg*0.90 + hit*0.10;
+per_frame_4=vbeat = max(vbeat*0.80, min(1, hx*0.9));
+per_frame_5=ven = ven*0.975 + (bass_att + mid_att + treb_att)*0.3333*0.025;
+per_frame_6=en = min(1, max(0, (ven - 0.72)/0.70)); ea = ea + (0.55 + 0.9*en)/max(fps, 8);
+per_frame_7=trig = above(hx*0.9, 0.30)*above(wage, 0.30); wamp = if(trig, min(1, 0.35 + hx*0.8), wamp); wage = if(trig, 0, wage + 1/max(fps, 8));
+per_frame_8=q1 = vb; q3 = vt; q4 = vbeat; q5 = ven; q6 = min(wage, 10); q7 = wamp; q30 = ea;
+warp_1=float fbm(float2 p) {
+warp_2=    float v = 0.0;
+warp_3=    float a = 0.5;
+warp_4=    for (int i = 0; i < 5; i++) {
+warp_5=        v += a * tex2D(sampler_noise_hq, p).x;
+warp_6=        p = float2(p.x * 1.7 - p.y * 1.1, p.x * 1.1 + p.y * 1.7) + float2(0.137, 0.271);
+warp_7=        a *= 0.46;
+warp_8=    }
+warp_9=    return v / 0.90;
+warp_10=}
+warp_11=float hash21(float2 v) {
+warp_12=    return frac(sin(dot(v, float2(127.1, 311.7))) * 43758.5453);
+warp_13=}
+warp_14=shader_body {
+warp_15=    float asp = texsize.x * texsize.w;
+warp_16=    float2 p = (uv_orig - 0.5) * float2(asp, 1.0);
+warp_17=    float bsw = saturate((q1 - 0.85) / 0.9);
+warp_18=    float beat = saturate(q4);
+warp_19=    float tt = time * 0.0011 + q30 * 0.0009;
+warp_20=    float2 core = float2(0.36 + 0.10 * sin(time * 0.017), -0.08 + 0.06 * sin(time * 0.013 + 1.3));
+warp_21=    float2 s = p * 0.065 + float2(0.31, 0.57);
+warp_22=    float2 w1 = float2(fbm(s + float2(tt, 0.2 * tt)), fbm(s + float2(0.52, 0.13) - float2(0.7 * tt, tt * 0.4)));
+warp_23=    float n = fbm(s + 0.07 * w1 + float2(-0.3 * tt, 0.5 * tt));
+warp_24=    float n2 = fbm(s * 2.3 + 0.05 * w1 + float2(0.8, 0.4) + float2(0.4 * tt, -0.25 * tt));
+warp_25=    float2 d = p - core;
+warp_26=    float r2 = dot(d, d);
+warp_27=    float gw = exp(-r2 * 1.3);
+warp_28=    float gn = exp(-r2 * 9.0);
+warp_29=    float soft = smoothstep(0.22, 0.92, n);
+warp_30=    float ridge = 1.0 - abs(2.0 * n2 - 1.0);
+warp_31=    float fil = pow(saturate(ridge), 7.0) * smoothstep(0.35, 0.7, n);
+warp_32=    float3 blue = float3(0.10, 0.22, 0.50);
+warp_33=    float3 viol = float3(0.40, 0.20, 0.62);
+warp_34=    float3 rose = float3(0.95, 0.42, 0.58);
+warp_35=    float3 gold = float3(1.00, 0.72, 0.46);
+warp_36=    float3 gas = lerp(blue, viol, smoothstep(0.30, 0.62, w1.x));
+warp_37=    gas = lerp(gas, rose, smoothstep(0.50, 0.78, w1.y) * (0.45 + 0.55 * gw));
+warp_38=    gas = lerp(gas, gold, gn * 0.7);
+warp_39=    float rr = sqrt(r2);
+warp_40=    float front = q6 * 0.45;
+warp_41=    float wave = exp(-(rr - front) * (rr - front) * 18.0) * q7 * exp(-q6 * 1.4);
+warp_42=    float energy = saturate((q5 - 0.72) / 0.70);
+warp_43=    float lgt = 0.30 + 0.95 * gw + 0.14 * bsw + 0.16 * beat + 0.10 * energy + 0.55 * wave;
+warp_44=    float3 col = float3(0.010, 0.012, 0.030) + float3(0.016, 0.012, 0.036) * (1.0 - smoothstep(0.0, 0.95, length(p)));
+warp_45=    col += gas * soft * lgt * 0.55;
+warp_46=    col += lerp(rose, float3(0.95, 0.85, 1.0), 0.35) * fil * lgt * 0.45;
+warp_47=    float dn = fbm(s * 3.1 + float2(1.7, 0.3) + w1 * 0.06 + float2(0.0, -0.4 * tt));
+warp_48=    float lane = smoothstep(0.50, 0.66, dn) * smoothstep(0.25, 0.55, n);
+warp_49=    col *= 1.0 - 0.62 * lane;
+warp_50=    float3 cream = float3(1.00, 0.88, 0.74);
+warp_51=    col += cream * (exp(-r2 * 60.0) * (0.42 + 0.22 * bsw + 0.22 * beat) + gn * 0.10 * (1.0 + 0.5 * bsw));
+warp_52=    float2 sg = uv_orig * float2(90.0 * asp, 90.0);
+warp_53=    float2 sid = floor(sg);
+warp_54=    float2 sf = frac(sg) - 0.5;
+warp_55=    float hs = hash21(sid);
+warp_56=    float2 jit = float2(hash21(sid + 3.1), hash21(sid + 7.7)) - 0.5;
+warp_57=    sf -= jit * 0.6;
+warp_58=    float mag = frac(hs * 17.0);
+warp_59=    float tws = 0.65 + 0.35 * sin(time * (0.7 + 2.0 * mag) + hs * 40.0);
+warp_60=    float twk = step(0.992, hs) * saturate((q3 - 0.9) * 1.2);
+warp_61=    float star = step(0.935, hs) * exp(-dot(sf, sf) * lerp(320.0, 120.0, mag * mag)) * lerp(0.25, 1.0, mag * mag);
+warp_62=    star *= tws + twk * 1.2;
+warp_63=    float halo = step(0.993, hs) * exp(-dot(sf, sf) * 18.0) * 0.10;
+warp_64=    col += float3(0.86, 0.90, 1.0) * (star * 1.4 + halo) * (1.0 - 0.45 * soft);
+warp_65=    float2 vg = uv_orig - 0.5;
+warp_66=    col *= 1.0 - 0.75 * dot(vg, vg);
+warp_67=    col = 1.0 - exp(-col * 1.25);
+warp_68=    ret = saturate(col + (frac(sin(dot(uv_orig * texsize.xy + time * 3.0, float2(12.9898, 78.233))) * 43758.5453) - 0.5) / 160.0);
+warp_69=}

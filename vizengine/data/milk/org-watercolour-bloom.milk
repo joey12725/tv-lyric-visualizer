@@ -1,0 +1,158 @@
+// original: watercolour paint blooming and bleeding on paper
+MILKDROP_PRESET_VERSION=201
+PSVERSION_WARP=2
+PSVERSION_COMP=2
+fRating=3.000000
+fGammaAdj=1.000000
+fDecay=0.000000
+fVideoEchoZoom=1.000000
+fVideoEchoAlpha=0.000000
+nVideoEchoOrientation=0
+nWaveMode=0
+bAdditiveWaves=0
+bWaveDots=0
+bWaveThick=0
+bModWaveAlphaByVolume=0
+bMaximizeWaveColor=0
+bTexWrap=0
+bDarkenCenter=0
+bRedBlueStereo=0
+bBrighten=0
+bDarken=0
+bSolarize=0
+bInvert=0
+fWaveAlpha=0.000000
+fWaveScale=1.000000
+fWaveSmoothing=0.000000
+fWaveParam=0.000000
+fModWaveAlphaStart=0.750000
+fModWaveAlphaEnd=0.950000
+fWarpAnimSpeed=1.000000
+fWarpScale=1.000000
+fZoomExponent=1.000000
+fShader=1.000000
+zoom=1.000000
+rot=0.000000
+cx=0.500000
+cy=0.500000
+dx=0.000000
+dy=0.000000
+warp=0.000000
+sx=1.000000
+sy=1.000000
+wave_r=0.600000
+wave_g=0.630000
+wave_b=0.680000
+wave_x=0.500000
+wave_y=0.500000
+ob_size=0.000000
+ob_r=0.000000
+ob_g=0.000000
+ob_b=0.000000
+ob_a=0.000000
+ib_size=0.000000
+ib_r=0.000000
+ib_g=0.000000
+ib_b=0.000000
+ib_a=0.000000
+nMotionVectorsX=0.000000
+nMotionVectorsY=0.000000
+mv_dx=0.000000
+mv_dy=0.000000
+mv_l=0.000000
+mv_r=1.000000
+mv_g=1.000000
+mv_b=1.000000
+mv_a=0.000000
+per_frame_init_1=vb = 1; vt = 1; havg = 1; vbeat = 0; ven = 1; ea = 0; grow = 0; cool = 0; slot = 0; ns = 0;
+per_frame_init_2=ax = 0.3; ay = 0.4; at = -100; aa = 0; bx = 0.7; by = 0.6; bt = -100; ba = 0; cx = 0.5; cy = 0.3; ct = -100; ca = 0; dx2 = 0.4; dy2 = 0.7; dt2 = -100; da = 0; sa = 0; sb = 1; sc = 2; sd2 = 3;
+per_frame_1=vb = if(above(bass_att, vb), vb*0.45 + bass_att*0.55, vb*0.90 + bass_att*0.10);
+per_frame_2=vt = vt*0.88 + treb_att*0.12;
+per_frame_3=hit = (bass + treb)*0.5; hx = max(0, hit - havg - 0.10); havg = havg*0.90 + hit*0.10;
+per_frame_4=vbeat = max(vbeat*0.80, min(1, hx*0.9));
+per_frame_5=ven = ven*0.975 + (bass_att + mid_att + treb_att)*0.3333*0.025;
+per_frame_6=ea = ea + min(1, max(0, (ven - 0.25)/1.2))/max(fps, 8);
+per_frame_7=gu = min(1, max(0, (vb - 0.95)/0.7)); grow = grow + (0.018 + 0.022*gu)/max(fps, 8);
+per_frame_8=cool = max(0, cool - 1/max(fps, 8)); trig = above(hx, 0.15)*below(cool, 0.001); ns = ns + trig;
+per_frame_9=nx = 0.10 + 0.80*(0.5 + 0.5*sin(ns*2.399 + 0.3)); ny = 0.12 + 0.76*(0.5 + 0.5*sin(ns*1.731 + 1.9));
+per_frame_10=ta = trig*equal(slot, 0); tb = trig*equal(slot, 1); tc = trig*equal(slot, 2); td = trig*equal(slot, 3);
+per_frame_11=ax = if(ta, nx, ax); ay = if(ta, ny, ay); at = if(ta, time, at); aa = if(ta, min(1, 0.5 + hx), aa); sa = if(ta, ns, sa);
+per_frame_12=bx = if(tb, nx, bx); by = if(tb, ny, by); bt = if(tb, time, bt); ba = if(tb, min(1, 0.5 + hx), ba); sb = if(tb, ns, sb);
+per_frame_13=cx = if(tc, nx, cx); cy = if(tc, ny, cy); ct = if(tc, time, ct); ca = if(tc, min(1, 0.5 + hx), ca); sc = if(tc, ns, sc);
+per_frame_14=dx2 = if(td, nx, dx2); dy2 = if(td, ny, dy2); dt2 = if(td, time, dt2); da = if(td, min(1, 0.5 + hx), da); sd2 = if(td, ns, sd2);
+per_frame_15=slot = if(trig, (slot + 1)%4, slot); cool = if(trig, 0.45, cool);
+per_frame_16=q1 = vb; q3 = vt; q4 = vbeat; q5 = ven; q30 = ea; q31 = grow; q18 = ns;
+per_frame_17=q10 = ax; q11 = ay; q12 = min(time - at, 60); q13 = aa; q14 = bx; q15 = by; q16 = min(time - bt, 60); q17 = ba;
+per_frame_18=q19 = cx; q20 = cy; q21 = min(time - ct, 60); q22 = ca; q23 = dx2; q24 = dy2; q25 = min(time - dt2, 60); q26 = da; q27 = sa; q28 = sb; q29 = sc; q32 = sd2;
+warp_1=float hash1(float n) {
+warp_2=    return frac(sin(n * 127.13) * 43758.5453);
+warp_3=}
+warp_4=float3 pigment(float k) {
+warp_5=    float3 c = float3(0.12, 0.38, 1.00);
+warp_6=    c = lerp(c, float3(0.16, 0.90, 0.50), step(0.30, k));
+warp_7=    c = lerp(c, float3(0.95, 0.62, 0.14), step(0.55, k));
+warp_8=    c = lerp(c, float3(0.98, 0.32, 0.42), step(0.85, k));
+warp_9=    return c;
+warp_10=}
+warp_11=float bloomd(float2 p, float2 c, float R, float w, float seed, float wet) {
+warp_12=    float2 q = p + 0.05 * float2(sin(p.y * 6.3 + seed * 9.0), sin(p.x * 5.1 + seed * 4.0)) + 0.02 * float2(sin(p.y * 17.0 + seed), sin(p.x * 15.0 - seed));
+warp_13=    float2 v = (q - c) * float2(1.0, 1.0 + 0.35 * (frac(seed * 5.3) - 0.5));
+warp_14=    float L = length(v) + 1e-4;
+warp_15=    float th = atan2(v.y, v.x);
+warp_16=    float rr = R * (1.0 + 0.13 * sin(th * 2.0 + seed * 6.0) + 0.07 * sin(th * 5.0 + seed * 11.0) + 0.035 * sin(th * 11.0 + seed * 3.0) + 0.02 * sin(th * 23.0 + seed * 8.0) * (1.0 - wet));
+warp_17=    float d = L / max(rr, 1e-3);
+warp_18=    float inside = 1.0 - smoothstep(1.0 - w, 1.0 + w * 0.4, d);
+warp_19=    float pool = 0.5 + 0.5 * sin(p.x * 9.0 + seed * 5.0) * sin(p.y * 7.0 - seed * 4.0);
+warp_20=    float wash = inside * (0.28 + 0.14 * pool + 0.12 * smoothstep(0.2, 0.9, d));
+warp_21=    float edge = exp(-pow((d - 0.985) / (0.030 + 0.06 * wet), 2.0)) * (0.50 - 0.38 * wet);
+warp_22=    float back = exp(-pow((d - 0.55 - 0.04 * sin(th * 9.0 + seed * 7.0)) / 0.025, 2.0)) * 0.22 * (1.0 - wet) * step(0.5, frac(seed * 3.7));
+warp_23=    return wash + edge + back * inside;
+warp_24=}
+warp_25=float wet0(float u) {
+warp_26=    return 1.0 - smoothstep(0.05, 0.35, u);
+warp_27=}
+warp_28=float3 drop(float2 p, float2 c, float age, float amp, float sn) {
+warp_29=    float R = 0.13 * (0.45 + 0.55 * (1.0 - exp(-age * 2.2))) * (0.7 + 0.3 * amp);
+warp_30=    float f = step(0.0, age) * (1.0 - smoothstep(0.9, 1.75, age));
+warp_31=    float wet = exp(-age * 0.9);
+warp_32=    float sd = frac(sn * 0.37 + 0.11);
+warp_33=    return pigment(frac(sn * 0.618 + 0.2)) * bloomd(p, c, R, lerp(0.03, 0.16, wet), sd, wet) * f * 1.3;
+warp_34=}
+warp_35=shader_body {
+warp_36=    float a = texsize.x * texsize.w;
+warp_37=    float2 p = float2(uv_orig.x * a, uv_orig.y);
+warp_38=    float beat = saturate(q4);
+warp_39=    float energy = saturate((q5 - 0.72) / 0.70);
+warp_40=    float T = q31;
+warp_41=    float t = time;
+warp_42=    float g1 = tex2D(sampler_noise_lq, uv_orig * float2(a, 1.0) * 3.1).x;
+warp_43=    float g2 = tex2D(sampler_noise_mq, uv_orig * float2(a, 1.0) * 0.9 + 0.3).x;
+warp_44=    float fib = tex2D(sampler_noise_lq, uv_orig * float2(a * 0.6, 4.0)).x;
+warp_45=    float3 paper = float3(0.95, 0.925, 0.865) * (0.965 + 0.035 * g2 + 0.02 * fib);
+warp_46=    float3 K = float3(0.0, 0.0, 0.0);
+warp_47=    for (int i = 0; i < 7; i++) {
+warp_48=        float id = float(i);
+warp_49=        float h2 = hash1(id * 3.11 + 2.2);
+warp_50=        float h3 = hash1(id * 5.37 + 4.1);
+warp_51=        float sp = lerp(0.70, 1.15, h2);
+warp_52=        float ph = h3 + (T + t * 0.0045) * sp;
+warp_53=        float n = floor(ph);
+warp_54=        float u = ph - n;
+warp_55=        float sd = hash1(id * 7.1 + n * 1.37);
+warp_56=        float2 c = float2((0.10 + 0.80 * hash1(id * 2.3 + n * 3.9)) * a, 0.10 + 0.80 * hash1(id * 4.7 + n * 2.3));
+warp_57=        float R = lerp(0.18, 0.40, hash1(id + n * 5.1)) * (1.0 - exp(-u * 7.0)) * (1.0 + 0.06 * beat * (0.3 + wet0(u)));
+warp_58=        float soft = step(0.62, hash1(id * 1.9 + n * 4.3));
+warp_59=        float wet = max(1.0 - smoothstep(0.05, 0.35, u), soft * 0.85);
+warp_60=        float w = lerp(0.03, 0.16, wet);
+warp_61=        float fade = smoothstep(0.0, 0.03, u) * (1.0 - smoothstep(0.55, 1.0, u));
+warp_62=        float dens = bloomd(p, c, R, w, sd, wet) * fade;
+warp_63=        K += pigment(hash1(id * 9.3 + n * 0.71)) * dens * (0.95 + 0.35 * energy);
+warp_64=    }
+warp_65=    K += drop(p, float2(q10 * a, q11), q12, q13, q27) + drop(p, float2(q14 * a, q15), q16, q17, q28);
+warp_66=    K += drop(p, float2(q19 * a, q20), q21, q22, q29) + drop(p, float2(q23 * a, q24), q25, q26, q32);
+warp_67=    K *= 0.70 + 0.60 * g1;
+warp_68=    float3 col = paper * exp(-K);
+warp_69=    float2 vg = (uv_orig - 0.5) * float2(1.0, 1.2);
+warp_70=    col *= 1.0 - 0.22 * dot(vg, vg);
+warp_71=    ret = saturate(col + (frac(sin(dot(uv_orig * texsize.xy + time * 3.0, float2(12.9898, 78.233))) * 43758.5453) - 0.5) / 160.0);
+warp_72=}

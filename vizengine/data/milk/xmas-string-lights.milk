@@ -1,0 +1,170 @@
+// original christmas picture: out-of-focus strings of christmas lights with falling snow
+MILKDROP_PRESET_VERSION=201
+PSVERSION_WARP=2
+PSVERSION_COMP=2
+fRating=3.000000
+fGammaAdj=1.000000
+fDecay=0.000000
+fVideoEchoZoom=1.000000
+fVideoEchoAlpha=0.000000
+nVideoEchoOrientation=0
+nWaveMode=0
+bAdditiveWaves=0
+bWaveDots=0
+bWaveThick=0
+bModWaveAlphaByVolume=0
+bMaximizeWaveColor=0
+bTexWrap=0
+bDarkenCenter=0
+bRedBlueStereo=0
+bBrighten=0
+bDarken=0
+bSolarize=0
+bInvert=0
+fWaveAlpha=0.000000
+fWaveScale=1.000000
+fWaveSmoothing=0.000000
+fWaveParam=0.000000
+fModWaveAlphaStart=0.750000
+fModWaveAlphaEnd=0.950000
+fWarpAnimSpeed=1.000000
+fWarpScale=1.000000
+fZoomExponent=1.000000
+fShader=1.000000
+zoom=1.000000
+rot=0.000000
+cx=0.500000
+cy=0.500000
+dx=0.000000
+dy=0.000000
+warp=0.000000
+sx=1.000000
+sy=1.000000
+wave_r=0.600000
+wave_g=0.630000
+wave_b=0.680000
+wave_x=0.500000
+wave_y=0.500000
+ob_size=0.000000
+ob_r=0.000000
+ob_g=0.000000
+ob_b=0.000000
+ob_a=0.000000
+ib_size=0.000000
+ib_r=0.000000
+ib_g=0.000000
+ib_b=0.000000
+ib_a=0.000000
+nMotionVectorsX=0.000000
+nMotionVectorsY=0.000000
+mv_dx=0.000000
+mv_dy=0.000000
+mv_l=0.000000
+mv_r=1.000000
+mv_g=1.000000
+mv_b=1.000000
+mv_a=0.000000
+per_frame_init_1=vb = 1; vt = 1; havg = 1; vbeat = 0; ven = 1; fp = 0; wp = 0; dp = 0;
+per_frame_1=vb = if(above(bass_att, vb), vb*0.45 + bass_att*0.55, vb*0.92 + bass_att*0.08);
+per_frame_2=vt = vt*0.90 + treb_att*0.10;
+per_frame_3=hit = (bass + treb)*0.5; hx = max(0, hit - havg - 0.10); havg = havg*0.90 + hit*0.10;
+per_frame_4=vbeat = max(vbeat*0.82, min(1, hx*0.9));
+per_frame_5=ven = ven*0.975 + (bass_att + mid_att + treb_att)*0.3333*0.025;
+per_frame_6=en = min(1, max(0, (ven - 0.72)/0.70)); gu = min(1, max(0, (vb - 1.08)/0.55));
+per_frame_7=fp = fp + (0.72 + 0.56*en)/max(fps, 8); wp = wp + (0.30*sin(time*0.082) + gu*0.9)/max(fps, 8); dp = dp + (0.75 + 0.6*en)/max(fps, 8);
+per_frame_8=q1 = vb; q3 = vt; q4 = vbeat; q5 = ven; q27 = dp; q28 = wp; q29 = fp;
+warp_1=float hash1(float n) {
+warp_2=    return frac(sin(n * 127.13) * 43758.5453);
+warp_3=}
+warp_4=float hash2(float2 p) {
+warp_5=    return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453);
+warp_6=}
+warp_7=float3 bulbCol(float k) {
+warp_8=    float3 c = float3(1.00, 0.72, 0.36);
+warp_9=    c = lerp(c, float3(0.95, 0.16, 0.12), step(0.30, k));
+warp_10=    c = lerp(c, float3(0.20, 0.78, 0.34), step(0.50, k));
+warp_11=    c = lerp(c, float3(1.00, 0.84, 0.30), step(0.68, k));
+warp_12=    c = lerp(c, float3(0.40, 0.55, 1.00), step(0.86, k));
+warp_13=    return c;
+warp_14=}
+warp_15=float bokehDisc(float2 d, float r) {
+warp_16=    float L = length(d);
+warp_17=    float body = 1.0 - smoothstep(r * 0.86, r, L);
+warp_18=    float rim = smoothstep(r * 0.70, r * 0.95, L) * body;
+warp_19=    return body * 0.78 + rim * 0.40;
+warp_20=}
+warp_21=float flake1(float2 u, float a, float scale, float fall, float wind, float sz, float thresh) {
+warp_22=    float2 p = float2(u.x * a, u.y) * scale;
+warp_23=    p.y = p.y - fall;
+warp_24=    p.x = p.x + wind + sin(p.y * 0.27 + time * 0.35) * 0.16;
+warp_25=    float2 c = floor(p);
+warp_26=    float2 f = frac(p);
+warp_27=    float h1 = hash2(c);
+warp_28=    float h2 = hash2(c + float2(17.2, 3.1));
+warp_29=    float h3 = hash2(c + float2(1.7, 9.2));
+warp_30=    float2 d = f - float2(0.5 + (h2 - 0.5) * 0.5, 0.5 + (h3 - 0.5) * 0.5);
+warp_31=    float s = sz * (0.6 + 0.6 * h2);
+warp_32=    return step(thresh, h1) * exp(-dot(d, d) / max(s * s, 0.00002));
+warp_33=}
+warp_34=shader_body {
+warp_35=    float2 u = uv_orig;
+warp_36=    float a = texsize.x * texsize.w;
+warp_37=    float beat = saturate(q4);
+warp_38=    float energy = saturate((q5 - 0.72) / 0.70);
+warp_39=    float gust = saturate((q1 - 1.08) / 0.55);
+warp_40=    float breath = 0.5 + 0.5 * sin(time * 0.45);
+warp_41=    float3 col = lerp(float3(0.010, 0.012, 0.030), float3(0.030, 0.014, 0.030), u.y);
+warp_42=    float2 vg = (u - 0.5) * float2(1.0, 1.2);
+warp_43=    col = col * (1.0 - 0.5 * dot(vg, vg));
+warp_44=    float fi = 0.0;
+warp_45=    float tt = 0.0;
+warp_46=    float sag = 0.0;
+warp_47=    float px = 0.0;
+warp_48=    float py = 0.0;
+warp_49=    float k = 0.0;
+warp_50=    float r = 0.0;
+warp_51=    float tw = 0.0;
+warp_52=    float2 d = float2(0.0, 0.0);
+warp_53=    float drift = time * 0.012;
+warp_54=    for (int i = 0; i < 12; i++) {
+warp_55=        fi = float(i);
+warp_56=        k = hash1(fi * 7.3 + 1.0);
+warp_57=        px = frac(hash1(fi * 3.1 + 0.2) + drift * (0.5 + k));
+warp_58=        py = 0.15 + 0.75 * hash1(fi * 5.7 + 0.9) + 0.02 * sin(time * 0.2 + fi);
+warp_59=        r = 0.075 + 0.06 * hash1(fi * 2.2);
+warp_60=        d = (u - float2(px, py)) * float2(a, 1.0);
+warp_61=        tw = 0.55 + 0.45 * sin(time * (0.25 + 0.3 * k) + fi * 2.0);
+warp_62=        col = col + bulbCol(hash1(fi * 9.1 + 4.0)) * bokehDisc(d, r) * 0.10 * tw * (0.9 + 0.3 * energy);
+warp_63=    }
+warp_64=    float fs = 0.0;
+warp_65=    float y0 = 0.0;
+warp_66=    float depth = 0.0;
+warp_67=    float t2 = 0.0;
+warp_68=    float3 bc = float3(0.0, 0.0, 0.0);
+warp_69=    for (int j = 0; j < 26; j++) {
+warp_70=        fs = step(12.5, float(j));
+warp_71=        fi = float(j) + fs * 7.0;
+warp_72=        tt = (float(j) - fs * 13.0 + 0.5) / 13.0;
+warp_73=        y0 = lerp(0.10, 0.80, fs);
+warp_74=        depth = lerp(0.9, 1.25, fs);
+warp_75=        t2 = 2.0 * tt - 1.0;
+warp_76=        sag = lerp(0.16, -0.10, fs) * (1.0 - t2 * t2);
+warp_77=        px = tt * 1.10 - 0.05 + 0.006 * sin(time * 0.31 + fi);
+warp_78=        py = y0 + sag + 0.006 * sin(time * 0.43 + fi * 1.7) + 0.012 * gust * sin(time * 1.3 + fi);
+warp_79=        k = hash1(fi * 4.7 + 2.0);
+warp_80=        r = (0.030 + 0.018 * hash1(fi * 1.9)) * depth;
+warp_81=        d = (u - float2(px, py)) * float2(a, 1.0);
+warp_82=        tw = 0.45 + 0.55 * (0.5 + 0.5 * sin(time * (0.6 + 1.1 * k) + k * 6.28));
+warp_83=        tw = tw * (0.80 + 0.55 * beat) * (0.85 + 0.15 * breath);
+warp_84=        bc = bulbCol(hash1(fi * 2.9 + 0.5));
+warp_85=        col = col + bc * bokehDisc(d, r * (1.0 + 0.12 * beat)) * 0.85 * tw + float3(1.0, 0.95, 0.85) * exp(-dot(d, d) / (r * r * 0.05)) * 0.35 * tw;
+warp_86=        col = col + bc * exp(-dot(d, d) / (r * r * 5.0)) * 0.16 * tw;
+warp_87=    }
+warp_88=    float fallk = 0.0;
+warp_89=    fallk = lerp(0.70, 1.30, energy);
+warp_90=    float wind = 0.25 * sin(time * 0.07) + gust * 0.8;
+warp_91=    float f1 = flake1(u, a, 22.0, 0.30 * q29, q28 * 0.20, 0.08, 0.70);
+warp_92=    float f2 = flake1(u, a, 10.0, 0.75 * q29, q28 * 0.45, 0.12, 0.66);
+warp_93=    col = col + float3(0.85, 0.90, 0.98) * f1 * 0.30 + float3(1.0, 1.0, 1.0) * f2 * 0.55;
+warp_94=    ret = saturate(col + (frac(sin(dot(uv_orig * texsize.xy + time * 3.0, float2(12.9898, 78.233))) * 43758.5453) - 0.5) / 160.0);
+warp_95=}

@@ -1,0 +1,22 @@
+# The visualizer hub as a systemd *user* unit: browser preview, TV streams, Home Assistant bridge.
+# scripts/install_service.sh copies this to ~/.config/systemd/user/ with @REPO@ replaced by the
+# checkout's path, enables it, and turns on lingering so it runs without a login and at boot.
+[Unit]
+Description=TV lyric visualizer hub (port 8787)
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=10
+
+[Service]
+Type=simple
+WorkingDirectory=@REPO@
+ExecStart=@REPO@/scripts/run.sh
+Environment=PYTHONUNBUFFERED=1
+Restart=always
+RestartSec=3
+TimeoutStopSec=20
+KillMode=mixed
+
+[Install]
+WantedBy=default.target

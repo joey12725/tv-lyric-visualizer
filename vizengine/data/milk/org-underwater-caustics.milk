@@ -1,0 +1,156 @@
+// original: under water, a sandy floor with a fine web of caustic light, sun shafts from a shimmering surface, drifting motes
+MILKDROP_PRESET_VERSION=201
+PSVERSION_WARP=2
+PSVERSION_COMP=2
+fRating=3.000000
+fGammaAdj=1.000000
+fDecay=0.000000
+fVideoEchoZoom=1.000000
+fVideoEchoAlpha=0.000000
+nVideoEchoOrientation=0
+nWaveMode=0
+bAdditiveWaves=0
+bWaveDots=0
+bWaveThick=0
+bModWaveAlphaByVolume=0
+bMaximizeWaveColor=0
+bTexWrap=0
+bDarkenCenter=0
+bRedBlueStereo=0
+bBrighten=0
+bDarken=0
+bSolarize=0
+bInvert=0
+fWaveAlpha=0.000000
+fWaveScale=1.000000
+fWaveSmoothing=0.000000
+fWaveParam=0.000000
+fModWaveAlphaStart=0.750000
+fModWaveAlphaEnd=0.950000
+fWarpAnimSpeed=1.000000
+fWarpScale=1.000000
+fZoomExponent=1.000000
+fShader=1.000000
+zoom=1.000000
+rot=0.000000
+cx=0.500000
+cy=0.500000
+dx=0.000000
+dy=0.000000
+warp=0.000000
+sx=1.000000
+sy=1.000000
+wave_r=0.600000
+wave_g=0.630000
+wave_b=0.680000
+wave_x=0.500000
+wave_y=0.500000
+ob_size=0.000000
+ob_r=0.000000
+ob_g=0.000000
+ob_b=0.000000
+ob_a=0.000000
+ib_size=0.000000
+ib_r=0.000000
+ib_g=0.000000
+ib_b=0.000000
+ib_a=0.000000
+nMotionVectorsX=0.000000
+nMotionVectorsY=0.000000
+mv_dx=0.000000
+mv_dy=0.000000
+mv_l=0.000000
+mv_r=1.000000
+mv_g=1.000000
+mv_b=1.000000
+mv_a=0.000000
+per_frame_init_1=vb = 1; vt = 1; havg = 1; vbeat = 0; ven = 1; cw = 0; rs = 0; md = 0;
+per_frame_1=vb = if(above(bass_att, vb), vb*0.45 + bass_att*0.55, vb*0.90 + bass_att*0.10);
+per_frame_2=vt = vt*0.90 + treb_att*0.10;
+per_frame_3=hit = (bass + treb)*0.5; hx = max(0, hit - havg - 0.10); havg = havg*0.90 + hit*0.10;
+per_frame_4=vbeat = max(vbeat*0.82, min(1, hx*0.9));
+per_frame_5=ven = ven*0.975 + (bass_att + mid_att + treb_att)*0.3333*0.025;
+per_frame_6=en = min(1, max(0, (ven - 0.72)/0.70)); gu = min(1, max(0, (vb - 0.95)/0.80));
+per_frame_7=cw = cw + (0.30 + 0.22*en + 0.18*gu)/max(fps, 8); rs = rs + (0.020 + 0.012*en)/max(fps, 8); md = md + (0.012 + 0.010*en)/max(fps, 8);
+per_frame_8=q1 = vb; q3 = vt; q4 = vbeat; q5 = ven; q6 = gu; q27 = cw; q28 = rs; q29 = md;
+warp_1=float hash1(float n) {
+warp_2=    return frac(sin(n * 127.13) * 43758.5453);
+warp_3=}
+warp_4=float2 hash2(float2 v) {
+warp_5=    return frac(sin(float2(dot(v, float2(127.1, 311.7)), dot(v, float2(269.5, 183.3)))) * 43758.5453);
+warp_6=}
+warp_7=float web(float2 q, float t) {
+warp_8=    float2 c = floor(q);
+warp_9=    float2 f = q - c;
+warp_10=    float d1 = 8.0;
+warp_11=    float d2 = 8.0;
+warp_12=    for (int n = 0; n < 9; n++) {
+warp_13=        float fn = float(n);
+warp_14=        float2 o = float2(floor(fn / 3.0) - 1.0, fn - floor(fn / 3.0) * 3.0 - 1.0);
+warp_15=        float2 hh = hash2(c + o);
+warp_16=        float2 pt = o + 0.5 + 0.42 * sin(t + hh * 6.2831) - f;
+warp_17=        float d = dot(pt, pt);
+warp_18=        float lo = min(d, d1);
+warp_19=        d2 = min(max(d, d1), d2);
+warp_20=        d1 = lo;
+warp_21=    }
+warp_22=    float e = sqrt(d2) - sqrt(d1);
+warp_23=    return exp(-e * 7.0) * (1.0 + 2.2 * exp(-e * 30.0));
+warp_24=}
+warp_25=shader_body {
+warp_26=    float2 u = uv_orig;
+warp_27=    float a = texsize.x * texsize.w;
+warp_28=    float x = (u.x - 0.5) * a;
+warp_29=    float y = u.y;
+warp_30=    float beat = saturate(q4);
+warp_31=    float gu = saturate(q6);
+warp_32=    float energy = saturate((q5 - 0.72) / 0.70);
+warp_33=    float T = q27;
+warp_34=    float hz = 0.58 + 0.015 * sin(time * 0.043);
+warp_35=    float3 deep = float3(0.006, 0.040, 0.070);
+warp_36=    float3 shallow = float3(0.07, 0.30, 0.36);
+warp_37=    float3 col = lerp(shallow, deep, smoothstep(0.0, hz, y));
+warp_38=    float fy = max(y - hz, 0.0);
+warp_39=    float Z = 0.16 / (fy + 0.035);
+warp_40=    float2 fp = float2(x * Z * 2.4, Z * 3.6 + time * 0.010);
+warp_41=    float2 wq = fp * 0.9 + 0.18 * float2(tex2D(sampler_noise_hq, fp * 0.030 + float2(0.1, T * 0.004)).x, tex2D(sampler_noise_hq, fp * 0.030 + float2(0.6, 0.3 + T * 0.004)).y) * 6.0;
+warp_42=    float w1 = web(wq, T * 0.9);
+warp_43=    float w2 = web(wq * 1.9 + 3.7, T * 1.15 + 1.3);
+warp_44=    float cau = w1 * 0.55 + w2 * 0.35 + w1 * w2 * 0.6;
+warp_45=    float floorM = smoothstep(hz - 0.004, hz + 0.05, y);
+warp_46=    float near = smoothstep(hz, 1.0, y);
+warp_47=    float grain = 0.90 + 0.10 * tex2D(sampler_noise_lq, float2(x * Z * 6.0, Z * 9.0)).x;
+warp_48=    float dune = 0.85 + 0.15 * sin(x * Z * 3.0 + Z * 5.0 + 1.3 * tex2D(sampler_noise_hq, float2(x * Z * 0.08, Z * 0.11)).x * 6.0);
+warp_49=    float3 sand = lerp(float3(0.10, 0.11, 0.09), float3(0.36, 0.31, 0.21), near) * grain * dune;
+warp_50=    float3 cauC = lerp(float3(0.55, 0.90, 0.80), float3(1.0, 0.95, 0.78), near);
+warp_51=    float3 fl = sand + cauC * cau * lerp(0.05, 0.55, near * near) * (0.80 + 0.30 * gu + 0.55 * beat);
+warp_52=    col = lerp(col, fl, floorM * lerp(0.55, 1.0, near));
+warp_53=    float slant = 0.30 + 0.06 * sin(time * 0.031);
+warp_54=    float xr = x + (y - 0.0) * slant;
+warp_55=    float sh = tex2D(sampler_noise_hq, float2(xr * 0.060 + q28 * 0.35, 0.37)).x;
+warp_56=    sh = pow(saturate((sh - 0.38) * 2.4), 1.8);
+warp_57=    float sh2 = tex2D(sampler_noise_hq, float2(xr * 0.150 - q28 * 0.5, 0.71)).y;
+warp_58=    sh = sh * (0.55 + 0.9 * sh2);
+warp_59=    float along = smoothstep(hz + 0.15, 0.0, y) * (1.0 - 0.6 * floorM);
+warp_60=    col += float3(0.42, 0.72, 0.70) * sh * along * (0.42 + 0.14 * gu + 0.20 * beat);
+warp_61=    float sy = smoothstep(0.17, 0.0, y);
+warp_62=    float2 sp = float2(x * 3.0, y * 9.0);
+warp_63=    sp = sp + 0.9 * float2(tex2D(sampler_noise_hq, sp * 0.04 + float2(0.2, T * 0.005)).x, tex2D(sampler_noise_hq, sp * 0.04 + float2(0.7, 0.4 + T * 0.005)).y) * 2.0;
+warp_64=    float sw = web(sp + float2(0.0, T * 0.15), T * 1.3 + 2.0);
+warp_65=    col += float3(0.50, 0.85, 0.85) * sw * sy * sy * (0.22 + 0.12 * saturate((q3 - 0.8) * 1.5) + 0.12 * beat);
+warp_66=    col += float3(0.20, 0.45, 0.48) * sy * 0.30;
+warp_67=    for (int i = 0; i < 16; i++) {
+warp_68=        float fi = float(i);
+warp_69=        float k = hash1(fi * 7.31 + 0.7);
+warp_70=        float k2 = hash1(fi * 3.17 + 2.1);
+warp_71=        float py = frac(k2 - q29 * (0.5 + k) + 0.04 * sin(time * 0.11 + fi));
+warp_72=        float px = (frac(k * 1.7 + q29 * 0.3 * (k2 - 0.5)) - 0.5) * a * 1.05 + 0.03 * sin(time * 0.17 + fi * 2.1);
+warp_73=        float rr = 0.0025 + 0.0045 * k2;
+warp_74=        float2 d = float2(x - px, y - py);
+warp_75=        float m = exp(-dot(d, d) / (rr * rr)) * 0.55 + exp(-dot(d, d) / (rr * rr * 9.0)) * 0.10;
+warp_76=        col += float3(0.70, 0.88, 0.85) * m * (0.45 + 0.35 * k) * (1.0 - floorM * 0.7);
+warp_77=    }
+warp_78=    float2 vg = (u - 0.5) * float2(1.0, 1.15);
+warp_79=    col *= 1.0 - 0.45 * dot(vg, vg);
+warp_80=    ret = saturate(col + (frac(sin(dot(uv_orig * texsize.xy + time * 3.0, float2(12.9898, 78.233))) * 43758.5453) - 0.5) / 160.0);
+warp_81=}

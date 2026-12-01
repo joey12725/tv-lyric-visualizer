@@ -1,0 +1,144 @@
+// original: wide satin ribbons folding and flowing across a dark plum ground
+MILKDROP_PRESET_VERSION=201
+PSVERSION_WARP=2
+PSVERSION_COMP=2
+fRating=3.000000
+fGammaAdj=1.000000
+fDecay=0.000000
+fVideoEchoZoom=1.000000
+fVideoEchoAlpha=0.000000
+nVideoEchoOrientation=0
+nWaveMode=0
+bAdditiveWaves=0
+bWaveDots=0
+bWaveThick=0
+bModWaveAlphaByVolume=0
+bMaximizeWaveColor=0
+bTexWrap=0
+bDarkenCenter=0
+bRedBlueStereo=0
+bBrighten=0
+bDarken=0
+bSolarize=0
+bInvert=0
+fWaveAlpha=0.000000
+fWaveScale=1.000000
+fWaveSmoothing=0.000000
+fWaveParam=0.000000
+fModWaveAlphaStart=0.750000
+fModWaveAlphaEnd=0.950000
+fWarpAnimSpeed=1.000000
+fWarpScale=1.000000
+fZoomExponent=1.000000
+fShader=1.000000
+zoom=1.000000
+rot=0.000000
+cx=0.500000
+cy=0.500000
+dx=0.000000
+dy=0.000000
+warp=0.000000
+sx=1.000000
+sy=1.000000
+wave_r=0.600000
+wave_g=0.630000
+wave_b=0.680000
+wave_x=0.500000
+wave_y=0.500000
+ob_size=0.000000
+ob_r=0.000000
+ob_g=0.000000
+ob_b=0.000000
+ob_a=0.000000
+ib_size=0.000000
+ib_r=0.000000
+ib_g=0.000000
+ib_b=0.000000
+ib_a=0.000000
+nMotionVectorsX=0.000000
+nMotionVectorsY=0.000000
+mv_dx=0.000000
+mv_dy=0.000000
+mv_l=0.000000
+mv_r=1.000000
+mv_g=1.000000
+mv_b=1.000000
+mv_a=0.000000
+per_frame_init_1=vb = 1; vt = 1; havg = 1; vbeat = 0; ven = 1; dp = 0; d6 = 0; wq = 0;
+per_frame_1=vb = if(above(bass_att, vb), vb*0.45 + bass_att*0.55, vb*0.92 + bass_att*0.08);
+per_frame_2=vt = vt*0.90 + treb_att*0.10;
+per_frame_3=hit = (bass + treb)*0.5; hx = max(0, hit - havg - 0.10); havg = havg*0.90 + hit*0.10;
+per_frame_4=vbeat = max(vbeat*0.82, min(1, hx*0.9));
+per_frame_5=ven = ven*0.975 + (bass_att + mid_att + treb_att)*0.3333*0.025;
+per_frame_6=en = min(1, max(0, (ven - 0.72)/0.70)); dp = dp + (0.55 + 0.55*en)/max(fps, 8);
+per_frame_7=d6 = max(vbeat, d6*0.955); wq = wq + d6/max(fps, 8);
+per_frame_8=q1 = vb; q3 = vt; q4 = vbeat; q5 = ven; q6 = d6; q27 = dp; q28 = wq;
+warp_1=float hash1(float n) {
+warp_2=    return frac(sin(n * 127.13) * 43758.5453);
+warp_3=}
+warp_4=float3 silkCol(float L, float k) {
+warp_5=    float3 c0 = float3(0.06, 0.020, 0.050);
+warp_6=    float3 c1 = lerp(float3(0.36, 0.08, 0.20), float3(0.30, 0.10, 0.30), k);
+warp_7=    float3 c2 = lerp(float3(0.86, 0.42, 0.46), float3(0.78, 0.50, 0.66), k);
+warp_8=    float3 c3 = float3(1.00, 0.90, 0.80);
+warp_9=    float x = saturate(L);
+warp_10=    float3 c = lerp(c0, c1, saturate(x / 0.30));
+warp_11=    c = lerp(c, c2, saturate((x - 0.28) / 0.40));
+warp_12=    c = lerp(c, c3, saturate((x - 0.70) / 0.30));
+warp_13=    return c;
+warp_14=}
+warp_15=shader_body {
+warp_16=    float2 u = uv_orig;
+warp_17=    float a = texsize.x * texsize.w;
+warp_18=    float beat = saturate(q4);
+warp_19=    float act = saturate(q6);
+warp_20=    float swell = saturate((q1 - 0.85) / 0.9);
+warp_21=    float twk = saturate((q3 - 0.9) / 0.8);
+warp_22=    float F = q27;
+warp_23=    float B = q28;
+warp_24=    float2 vg = (u - float2(0.5, 0.45)) * float2(1.0, 1.25);
+warp_25=    float3 col = lerp(float3(0.13, 0.050, 0.095), float3(0.030, 0.012, 0.030), saturate(dot(vg, vg) * 2.0));
+warp_26=    col = col + float3(0.05, 0.02, 0.04) * (0.5 + 0.5 * sin(u.x * 3.0 + time * 0.031)) * (1.0 - u.y);
+warp_27=    float X = u.x * a;
+warp_28=    float fi = 0.0;
+warp_29=    float h1 = 0.0;
+warp_30=    float h2 = 0.0;
+warp_31=    float h3 = 0.0;
+warp_32=    float base = 0.0;
+warp_33=    float amp = 0.0;
+warp_34=    float yc = 0.0;
+warp_35=    float sl = 0.0;
+warp_36=    float tw = 0.0;
+warp_37=    float w = 0.0;
+warp_38=    float v = 0.0;
+warp_39=    float cov = 0.0;
+warp_40=    float L = 0.0;
+warp_41=    float sh = 0.0;
+warp_42=    float vh = 0.0;
+warp_43=    float fa = 0.0;
+warp_44=    for (int i = 0; i < 5; i++) {
+warp_45=        fi = float(i);
+warp_46=        h1 = hash1(fi * 3.71 + 0.4);
+warp_47=        h2 = hash1(fi * 5.13 + 1.9);
+warp_48=        h3 = hash1(fi * 7.77 + 2.6);
+warp_49=        base = (i == 0) ? 0.17 : ((i == 1) ? 0.84 : ((i == 2) ? 0.30 : ((i == 3) ? 0.74 : 0.50)));
+warp_50=        amp = lerp(0.05, 0.10, h1) * (0.85 + 0.35 * swell);
+warp_51=        yc = base + (h2 - 0.5) * 0.24 * (u.x - 0.5) + amp * sin(X * (1.4 + 1.2 * h2) + F * (0.45 + 0.30 * h1) + h3 * 6.28) + amp * 0.45 * sin(X * (3.1 + 1.7 * h3) - F * (0.31 + 0.2 * h2) + h1 * 6.28);
+warp_52=        sl = amp * (1.4 + 1.2 * h2) * cos(X * (1.4 + 1.2 * h2) + F * (0.45 + 0.30 * h1) + h3 * 6.28) + amp * 0.45 * (3.1 + 1.7 * h3) * cos(X * (3.1 + 1.7 * h3) - F * (0.31 + 0.2 * h2) + h1 * 6.28);
+warp_53=        tw = sin(X * (0.9 + 0.8 * h3) + F * (0.22 + 0.2 * h2) + h2 * 6.28);
+warp_54=        w = lerp(0.040, 0.13, h2 * h2) * (0.10 + 0.90 * abs(tw)) * ((i == 4) ? 0.6 : 1.0);
+warp_55=        v = (u.y - yc) / sqrt(1.0 + sl * sl) / max(w, 0.003);
+warp_56=        cov = 1.0 - smoothstep(0.80, 1.0, abs(v)); col = col + silkCol(0.45, h3) * exp(-max(abs(v) - 1.0, 0.0) * 2.2) * (1.0 - cov) * 0.07 * (0.8 + 0.4 * swell);
+warp_57=        fa = atan(sl);
+warp_58=        L = 0.30 + 0.30 * (0.5 + 0.5 * cos(fa * 2.4 - 0.7 + h1 * 2.0));
+warp_59=        L = L * lerp(0.70, 1.0, smoothstep(-0.3, 0.3, tw)) * (0.62 + 0.38 * cos(v * 1.3 + 0.6 * sin(X * 1.7 + F * 0.4 + fi))) * (0.90 + 0.10 * sin(v * 5.0 + X * 2.3 - F * 0.2 + fi * 2.0));
+warp_60=        vh = 0.55 * sin(X * (2.2 + h1) - F * 0.6 - B * 1.6 + h3 * 6.28);
+warp_61=        sh = exp(-(v - vh) * (v - vh) / 0.08) * (0.45 + 0.55 * abs(tw)) + 0.35 * exp(-abs(tw) * 9.0);
+warp_62=        L = L + sh * (0.30 + 0.32 * beat * (0.5 + 0.5 * act));
+warp_63=        L = L + smoothstep(0.70, 0.96, abs(v)) * cov * 0.10;
+warp_64=        L = L + 0.10 * twk * sh * (0.5 + 0.5 * sin(X * 40.0 + F * 3.0 + fi));
+warp_65=        L = L * ((i == 4) ? 0.72 : 1.0) * (0.92 + 0.10 * swell);
+warp_66=        col = lerp(col, silkCol(L, h3), cov * 0.86);
+warp_67=    }
+warp_68=    ret = saturate(col + (frac(sin(dot(uv_orig * texsize.xy + time * 3.0, float2(12.9898, 78.233))) * 43758.5453) - 0.5) / 160.0);
+warp_69=}

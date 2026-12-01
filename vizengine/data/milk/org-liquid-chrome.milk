@@ -1,0 +1,138 @@
+// original: liquid chrome surface reflecting a studio, rippling with the music
+MILKDROP_PRESET_VERSION=201
+PSVERSION_WARP=2
+PSVERSION_COMP=2
+fRating=3.000000
+fGammaAdj=1.000000
+fDecay=0.000000
+fVideoEchoZoom=1.000000
+fVideoEchoAlpha=0.000000
+nVideoEchoOrientation=0
+nWaveMode=0
+bAdditiveWaves=0
+bWaveDots=0
+bWaveThick=0
+bModWaveAlphaByVolume=0
+bMaximizeWaveColor=0
+bTexWrap=0
+bDarkenCenter=0
+bRedBlueStereo=0
+bBrighten=0
+bDarken=0
+bSolarize=0
+bInvert=0
+fWaveAlpha=0.000000
+fWaveScale=1.000000
+fWaveSmoothing=0.000000
+fWaveParam=0.000000
+fModWaveAlphaStart=0.750000
+fModWaveAlphaEnd=0.950000
+fWarpAnimSpeed=1.000000
+fWarpScale=1.000000
+fZoomExponent=1.000000
+fShader=1.000000
+zoom=1.000000
+rot=0.000000
+cx=0.500000
+cy=0.500000
+dx=0.000000
+dy=0.000000
+warp=0.000000
+sx=1.000000
+sy=1.000000
+wave_r=0.600000
+wave_g=0.630000
+wave_b=0.680000
+wave_x=0.500000
+wave_y=0.500000
+ob_size=0.000000
+ob_r=0.000000
+ob_g=0.000000
+ob_b=0.000000
+ob_a=0.000000
+ib_size=0.000000
+ib_r=0.000000
+ib_g=0.000000
+ib_b=0.000000
+ib_a=0.000000
+nMotionVectorsX=0.000000
+nMotionVectorsY=0.000000
+mv_dx=0.000000
+mv_dy=0.000000
+mv_l=0.000000
+mv_r=1.000000
+mv_g=1.000000
+mv_b=1.000000
+mv_a=0.000000
+per_frame_init_1=vb = 1; vt = 1; havg = 1; vbeat = 0; ven = 1; ea = 0; rpx = 0.5; rpy = 0.5; rt = -100; ramp = 0; cool = 0; wx = 0.3; wy = 0.6;
+per_frame_1=vb = if(above(bass_att, vb), vb*0.45 + bass_att*0.55, vb*0.90 + bass_att*0.10);
+per_frame_2=vt = vt*0.88 + treb_att*0.12;
+per_frame_3=hit = (bass + treb)*0.5; hx = max(0, hit - havg - 0.10); havg = havg*0.90 + hit*0.10;
+per_frame_4=vbeat = max(vbeat*0.80, min(1, hx*0.9));
+per_frame_5=ven = ven*0.975 + (bass_att + mid_att + treb_att)*0.3333*0.025;
+per_frame_6=ea = ea + min(1, max(0, (ven - 0.25)/1.2))/max(fps, 8);
+per_frame_7=wx = 0.5 + 0.34*sin(time*0.071) + 0.08*sin(time*0.23); wy = 0.5 + 0.30*sin(time*0.053 + 1.7) + 0.08*cos(time*0.19);
+per_frame_8=cool = max(0, cool - 1/max(fps, 8)); trig = above(hx, 0.22)*below(cool, 0.001);
+per_frame_9=rpx = if(trig, wx, rpx); rpy = if(trig, wy, rpy); rt = if(trig, time, rt); ramp = if(trig, min(1, 0.45 + hx*0.9), ramp); cool = if(trig, 0.28, cool);
+per_frame_10=q1 = vb; q3 = vt; q4 = vbeat; q5 = ven; q30 = ea; q10 = rpx; q11 = rpy; q12 = min(time - rt, 30); q13 = ramp;
+warp_1=float hgt(float2 p, float t, float fl, float sw) {
+warp_2=    float2 w = p + 0.38 * float2(sin(p.y * 1.7 + t * 0.21 + fl * 0.5), sin(p.x * 1.3 - t * 0.17 + 1.3));
+warp_3=    w += 0.22 * float2(sin(w.y * 2.9 - t * 0.29 + 2.1), sin(w.x * 2.3 + t * 0.25 + fl * 0.4));
+warp_4=    float h = 0.0;
+warp_5=    h += 0.60 * sin(dot(w, float2(1.6, 0.6)) * 1.9 + t * 0.43 + fl * 0.8);
+warp_6=    h += 0.45 * sin(dot(w, float2(-0.5, 1.5)) * 2.4 - t * 0.37 - fl * 0.6);
+warp_7=    h += 0.28 * sin(dot(w, float2(1.0, -1.2)) * 3.6 + t * 0.61 + fl * 1.1);
+warp_8=    h += 0.16 * sin(dot(w, float2(1.7, 1.1)) * 5.3 - t * 0.83);
+warp_9=    return h * sw;
+warp_10=}
+warp_11=float3 env(float3 r, float shine) {
+warp_12=    float2 q = r.xy;
+warp_13=    float3 c = lerp(float3(0.020, 0.022, 0.032), float3(0.075, 0.085, 0.110), saturate(0.5 + 0.8 * q.y));
+warp_14=    float2 b1 = (q - float2(-0.10, 0.42)) / float2(0.55, 0.16);
+warp_15=    c += float3(0.82, 0.90, 1.00) * exp(-pow(dot(b1, b1), 2.0)) * (1.0 + 0.35 * shine);
+warp_16=    float2 b2 = (q - float2(0.55, -0.05)) / float2(0.10, 0.45);
+warp_17=    c += float3(0.35, 0.58, 1.00) * exp(-pow(dot(b2, b2), 2.0)) * 0.75;
+warp_18=    float2 b3 = (q - float2(-0.50, -0.38)) / float2(0.32, 0.09);
+warp_19=    c += float3(1.00, 0.60, 0.28) * exp(-pow(dot(b3, b3), 2.0)) * 0.80;
+warp_20=    float2 b4 = (q - float2(0.15, -0.62)) / float2(0.45, 0.07);
+warp_21=    c += float3(0.70, 0.72, 0.78) * exp(-pow(dot(b4, b4), 2.0)) * 0.45;
+warp_22=    float hor = smoothstep(0.55, 0.95, length(q));
+warp_23=    c += float3(0.42, 0.45, 0.52) * hor * 0.6;
+warp_24=    return c;
+warp_25=}
+warp_26=shader_body {
+warp_27=    float a = texsize.x * texsize.w;
+warp_28=    float2 p = (uv_orig - 0.5) * float2(a, 1.0) * 1.5;
+warp_29=    float beat = saturate(q4);
+warp_30=    float energy = saturate((q5 - 0.72) / 0.70);
+warp_31=    float swell = saturate((q1 - 1.0) / 0.8);
+warp_32=    float t = time;
+warp_33=    float fl = q30 * 1.6;
+warp_34=    float sw = 0.80 + 0.40 * swell;
+warp_35=    float e = 0.004;
+warp_36=    float h0 = hgt(p, t, fl, sw);
+warp_37=    float hx = hgt(p + float2(e, 0.0), t, fl, sw);
+warp_38=    float hy = hgt(p + float2(0.0, e), t, fl, sw);
+warp_39=    float2 g = float2(hx - h0, hy - h0) / e;
+warp_40=    float2 rc = (float2(q10, q11) - 0.5) * float2(a, 1.0) * 1.5;
+warp_41=    float2 dv = p - rc;
+warp_42=    float dd = length(dv) + 1e-4;
+warp_43=    float age = q12;
+warp_44=    float front = age * 0.85;
+warp_45=    float ring = exp(-(dd - front) * (dd - front) * 14.0) * exp(-age * 1.5) * q13;
+warp_46=    g += (dv / dd) * cos((dd - front) * 20.0) * ring * 2.6;
+warp_47=    float3 n = normalize(float3(-g * 0.16, 1.0));
+warp_48=    float3 r = float3(2.0 * n.z * n.x, 2.0 * n.z * n.y, 2.0 * n.z * n.z - 1.0);
+warp_49=    float3 col = env(r, energy + beat * 0.6);
+warp_50=    float fres = pow(1.0 - n.z, 1.5);
+warp_51=    col *= 0.75 + 0.9 * fres;
+warp_52=    float3 L = normalize(float3(-0.30, 0.50, 0.81));
+warp_53=    float spec = pow(saturate(dot(r, L)), 120.0);
+warp_54=    col += float3(1.0, 0.97, 0.92) * spec * (0.8 + 0.7 * beat);
+warp_55=    float fold = smoothstep(-0.2, -1.2, h0);
+warp_56=    col *= 1.0 - 0.6 * fold;
+warp_57=    float2 vg = (uv_orig - 0.5) * float2(1.0, 1.25);
+warp_58=    col *= 1.0 - 0.45 * dot(vg, vg);
+warp_59=    col *= 0.94 + 0.10 * beat;
+warp_60=    ret = saturate(col + (frac(sin(dot(uv_orig * texsize.xy + time * 3.0, float2(12.9898, 78.233))) * 43758.5453) - 0.5) / 160.0);
+warp_61=}
