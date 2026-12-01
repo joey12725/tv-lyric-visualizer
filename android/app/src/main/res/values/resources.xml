@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">TV Lyric Visualizer</string>
+    <color name="bg">#07070A</color>
+    <color name="accent">#FFD27A</color>
+    <style name="Theme.Viz" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:colorAccent">@color/accent</item>
+    </style>
+    <style name="Theme.Viz.Black">
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+</resources>
