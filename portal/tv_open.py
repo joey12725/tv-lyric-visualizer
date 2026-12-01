@@ -268,8 +268,8 @@ class TvOpener:
             log.warning("tv open: could not cache host (%s)", type(err).__name__)
 
     async def _wake_once(self, room: str, wake: dict[str, Any], steps: list[str]) -> bool:
-        last = self._woke_at.get(room, 0.0)
-        if time.monotonic() - last < WAKE_COOLDOWN:
+        last = self._woke_at.get(room)   # None: never woken (monotonic time can be small after boot)
+        if last is not None and time.monotonic() - last < WAKE_COOLDOWN:
             log.info("tv open %s: wake already sent", room)
             steps.append("wake_skipped")
             return True
